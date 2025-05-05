@@ -1,42 +1,32 @@
 import json
-from typing import List
 import numpy
+from keras.datasets import mnist
 
 
 class Shape:  # Shape with axis: [3,3] refers to a matrix with 3 rows and 3 columns
-    def __init__(self, axis: List[int]):
+    def __init__(self, axis: [int]):
         self.axis = axis
         # /volume # Int
 
 
 class Tensor:
-    def __init__(self, elements: List[float], shape: Shape, deltas: List[float]):
+    def __init__(self, elements: [float], shape: Shape, deltas: [float]):
         self.elements = elements  # data of tensor
         self.shape = shape  # shape says how elements are formatted: Shape (axis = [3, 3] -> [[0,0,0],[0,0,0],[0,0,0]]
         self.deltas = deltas  # calculated deltas after every backward/training?? todo should be lazy
-
-
-class InputLayer[T]:
-    def __init__(self):
-        pass
-
-    def forward[T](self, rawdata: List[T]) -> Tensor:
-        tensor = Tensor(elements=rawdata, shape=Shape(axis=[3, 3]), deltas=[])
-        # todo transformiert die Eingabedaten in für das Netz lesbare Tensoren
-        return tensor
 
 
 class LayerInterface:
     def __init__(self):
         pass
 
-    def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
+    def forward(self, in_tensors: [Tensor]) -> Tensor:
         pass  # todo
 
-    def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
+    def backward(self, out_tensors: [Tensor], in_tensors: [Tensor]):
         pass  # todo
 
-    def calculate_delta_weights(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
+    def calculate_delta_weights(self, out_tensors: [Tensor], in_tensors: [Tensor]):
         pass  # todo
 
     def save_params(self, folder_path):
@@ -50,8 +40,22 @@ class LayerInterface:
             print(json_data)
 
 
+class InputLayer[T](LayerInterface):
+    def __init__(self):
+        super().__init__()
+
+    def forward[T](self, in_tensor: [T]) -> Tensor:
+        for r in in_tensor:
+            print("")
+
+        tensor = Tensor(elements=[], shape=Shape(axis=[28, 28]), deltas=[])
+
+        # todo transformiert die Eingabedaten in für das Netz lesbare Tensoren
+        return tensor
+
+
 class Network[T]:
-    def __init__(self, input_layer: InputLayer[T], layers: List[LayerInterface], delta_params: [], caches):
+    def __init__(self, input_layer: InputLayer[T], layers: [LayerInterface], delta_params: [], caches):
         self.input_layer = input_layer
         self.layers = layers
         self.delta_params = delta_params
@@ -81,18 +85,17 @@ class SGDTrainer:
     def __init__(self):
         pass
 
-    def train(self, use_save_params: bool, intervals: int, learning_rate: float):   # learning_rate between 0 and 1
+    def train(self, use_save_params: bool, intervals: int, learning_rate: float):  # learning_rate between 0 and 1
         # todo -> do forward, backward and calculate_weights for whole network
         pass
-
 
 
 if __name__ == '__main__':
     input_layer1 = InputLayer[LayerInterface()]
 
-    network = Network(input_layer=input_layer1, layers=[], delta_params=[], caches="sample.json")
-    network.save_params(network.caches)
-    network.load_params(network.caches)
+    network = Network(input_layer=input_layer1, layers=[], delta_params=[], caches=None)
+    network.save_params("sample.json")
+    network.load_params("sample.json")
 
     # todo different Layers: Fully Connected Layers, Activation (Relu, Sigmoid, TanH), Softmax
     # todo loss function -> Cross-Entropy, Mean-Squared Error
