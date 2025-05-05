@@ -5,7 +5,7 @@ class LayerInterface:
     def __init__(self):
         pass
 
-    def forward(self, in_tensors: [Tensor]) -> Tensor:
+    def forward(self, in_tensors: [Tensor], out_tensor: [Tensor]) -> Tensor:
         pass  # todo
 
     def backward(self, out_tensors: [Tensor], in_tensors: [Tensor]):
