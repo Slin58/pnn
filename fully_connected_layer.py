@@ -11,15 +11,15 @@ class FullyConnectedLayer(LayerInterface):
 
     def forward(self, in_tensors: [Tensor], out_tensor: [Tensor]) -> Tensor:
 
-        for x in range (len(in_tensors) - 1):
+        for x in range (len(in_tensors)):
             #out_tensor[x].elements = out_tensor[x].shape.axis[0]
-            for i in range(0, out_tensor[0].shape.axis[0] - 1):
+            for i in range(out_tensor[0].shape.axis[0]):
+                print("i:", i)
                 result = 0
-                for j in range(0,in_tensors[x].shape.axis[0] - 1):
-                    print(in_tensors[i])
-                    print(in_tensors[i].elements[j])
-                    result += (in_tensors[i].elements[j] * self.weight_matrix[j][i])
-                result = self.biases[i]
+                for j in range(in_tensors[x].shape.axis[0]):
+                    print("j:", j)
+                    result += in_tensors[x].elements[j] * self.weight_matrix[i][j]
+                result += self.biases[i]
                 out_tensor[x].elements[i] = result
 
         return out_tensor

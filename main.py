@@ -13,9 +13,9 @@ if __name__ == '__main__':
     #network = Network(input_layer=input_layer1, layers=[], delta_params=[], caches=None)
     #network.save_params("sample.json")
     #network.load_params("sample.json")
-    connected = FullyConnectedLayer(weight_matrix=[[1,2,1],[1,2,0]], biases=[3,2])
+    connected = FullyConnectedLayer(weight_matrix=[[1,2,1],[1,2,0],[1,1,1]], biases=[3,2])
 
-    t = connected.forward(in_tensors=[Tensor(elements=[1,2,3], shape=Shape(axis= [3]), deltas=None)], out_tensor=[Tensor(elements=[0,0], shape=Shape(axis= [3]), deltas=None)])
+    t = connected.forward(in_tensors=[Tensor(elements=[1,2,3], shape=Shape(axis= [3]), deltas=None)], out_tensor=[Tensor(elements=[0,0], shape=Shape(axis= [2]), deltas=None)])
 
     print(t[0].elements)
 
