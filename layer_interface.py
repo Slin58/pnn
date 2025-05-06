@@ -1,17 +1,18 @@
 from tensor import Tensor
 import json
+from typing import List
 
 class LayerInterface:
     def __init__(self):
         pass
 
-    def forward(self, in_tensors: [Tensor], out_tensor: [Tensor]) -> Tensor:
+    def forward(self, in_tensors: List[Tensor], out_tensor: List[Tensor]) -> Tensor:
         pass  # todo
 
-    def backward(self, out_tensors: [Tensor], in_tensors: [Tensor]):
+    def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         pass  # todo
 
-    def calculate_delta_weights(self, out_tensors: [Tensor], in_tensors: [Tensor]):
+    def calculate_delta_weights(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         pass  # todo
 
     def save_params(self, folder_path):
