@@ -10,11 +10,11 @@ class InputLayer[T](LayerInterface):
     def __init__(self):
         super().__init__()
 
-    def forward[T](self) -> Tensor:
+    def forward[T](self) -> List[Tensor]:
         # name "mnist_784" corresponds to the 70 000-sample MNIST set
         mnist = fetch_openml("mnist_784", version=1, as_frame=False)
 
-    
+
         labels = mnist.target.astype(int)
 
         # Convert the labels to one-hot encoding

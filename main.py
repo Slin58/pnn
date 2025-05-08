@@ -1,27 +1,29 @@
 import json
-import numpy
+import numpy as np
 from layer_interface import LayerInterface
 from input_layer import InputLayer
 from network import Network
 from fully_connected_layer import FullyConnectedLayer
 from tensor import Tensor, Shape
 from activations.relu_layer import ActivationsReLULayer
-from softmax_layer import SoftmaxOutputLayer 
+from softmax_layer import SoftmaxOutputLayer
+
 
 if __name__ == '__main__':
-    #input_layer1 = InputLayer[LayerInterface()]
+    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(amount_nodes_in=3, amount_nodes_out=2)],
+                      delta_params=[], caches="sample.json")
 
-    #network = Network(input_layer=input_layer1, layers=[], delta_params=[], caches=None)
-    #network.save_params("sample.json")
-    #network.load_params("sample.json")
-    connected = FullyConnectedLayer(weight_matrix=[[1,2,1],[1,2,0],[1,1,1]], biases=[3,2])
+    network.initialize_params_random()
 
-    t = connected.forward(in_tensors=[Tensor(elements=[1,2,3], shape=Shape(axis= [3]), deltas=None)], out_tensor=[Tensor(elements=[0,0], shape=Shape(axis= [2]), deltas=None)])
+    # test FullyConnectedLayer forward:
+    network.layers[0].initialize_weights_bias(weights=Tensor(elements=np.array([[1.0, 2.0, 1.0], [1.0, 2.0, 0.0]])),
+                                         bias=Tensor(elements=np.array([3, 2])))
+    print("Output: ", network.layers[0].forward(in_tensors=[Tensor(elements=np.array([1.0, 2.0, 3.0], dtype=np.float64))],
+                          out_tensor=[Tensor(elements=np.array([0, 0], dtype=np.float64))])[0].elements)
 
-    print(t[0].elements)
+    print(network.layers[0].weight_matrix.elements)
 
     # todo different Layers: Fully Connected Layers, Activation (Relu, Sigmoid, TanH), Softmax
     # todo loss function -> Cross-Entropy, Mean-Squared Error
     # todo Optimizer: Standard Stochastik Gradient Descent
     # todo Gewichtsinitialisierung: Zufällig zwischen [-0.5, 0,5] -> dafür gesamtes Netz durchlaufen
-

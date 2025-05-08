@@ -1,6 +1,10 @@
+from fully_connected_layer import FullyConnectedLayer
 from input_layer import InputLayer
 from layer_interface import LayerInterface
+from tensor import Tensor, Shape
 import json
+import numpy as np
+
 
 class Network[T]:
     def __init__(self, input_layer: InputLayer[T], layers: [LayerInterface], delta_params: [], caches):
@@ -15,11 +19,20 @@ class Network[T]:
     def backpropagation(self):  # todo
         pass
 
+    def initialize_params_random(self):
+        for layer in self.layers:
+            if isinstance(layer, FullyConnectedLayer):
+                shape = layer.weight_matrix.shape
+                layer.weight_matrix = Tensor(elements=np.random.rand(shape.axis[0],shape.axis[1]) - 0.5)
+
+                shape = layer.bias_matrix.shape
+                layer.bias_matrix = Tensor(elements=np.random.rand(shape.axis[0]) - 0.5)
+
     def save_params(self, folder_path):
-        # todo schleife durch gesamtes Netz und alle Weights speichern -> dafür save_params von Tensor nutzen
+        # todo schleife durch gesamtes Netz und alle Weights speichern -> dafür save_params von LayerInterface nutzen
         pass
 
     def load_params(self, folder_path):
         # todo schleife durch gesamtes Netz und alle Weights an die gespeicherten Daten anpassen
-        #  -> dafür load_params von Tensor nutzen
-        ...
+        #  -> dafür load_params von LayerInterface nutzen
+        pass

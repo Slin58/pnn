@@ -2,10 +2,11 @@ from typing import List
 import numpy as np
 import numpy.typing as npt
 
+
 class Shape:  # Shape with axis: [3,3] refers to a matrix with 3 rows and 3 columns
     def __init__(self, axis: List[int]):
         self.axis = axis
-        #/volume # Int
+        # /volume # Int
 
 
 class Tensor:
