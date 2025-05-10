@@ -6,7 +6,6 @@ from typing import List
 
 class ActivationsReLULayer(LayerInterface):
 
-
     def __init__(self): 
         super().__init__()
         self.input = None

@@ -16,8 +16,15 @@ if __name__ == '__main__':
     network.initialize_params_random()
 
     # test FullyConnectedLayer forward:
-    network.layers[0].initialize_weights_bias(weights=Tensor(elements=np.array([[1.0, 2.0, 1.0], [1.0, 2.0, 0.0]])),
-                                         bias=Tensor(elements=np.array([3, 2])))
+    network.layers[0].initialize_weights_bias(
+        weights=Tensor(
+            elements=np.array(
+                [[1.0, 2.0, 1.0], [1.0, 2.0, 0.0]]
+            )
+        ),
+        bias=Tensor(elements=np.array([3, 2]))
+    )
+
     print("Output: ", network.layers[0].forward(in_tensors=[Tensor(elements=np.array([1.0, 2.0, 3.0], dtype=np.float64))],
                           out_tensor=[Tensor(elements=np.array([0, 0], dtype=np.float64))])[0].elements)
 
