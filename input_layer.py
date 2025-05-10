@@ -15,15 +15,14 @@ class InputLayer[T](LayerInterface):
         mnist = fetch_openml("mnist_784", version=1, as_frame=False)
 
     
-        labels = mnist.target.astype(int)
+        target = mnist.target.astype(int)
 
         # Convert the labels to one-hot encoding
         # One-hot encode the labels
-        y = np.zeros((labels.size, 10))
-        y[np.arange(labels.size), labels] = 1
+        y = np.zeros((target.size, 10))
+        y[np.arange(target.size), target] = 1
 
-        tensor_data = [Tensor(a) for a in mnist.data]
-        tensor_labels = [Tensor(a) for a in y]
+        data = [Tensor(a) for a in mnist.data]
+        labels = [Tensor(a) for a in y]
 
-
-        return tensor_data, tensor_labels
+        return data, labels
