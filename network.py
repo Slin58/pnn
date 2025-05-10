@@ -4,6 +4,7 @@ from layer_interface import LayerInterface
 from tensor import Tensor, Shape
 import json
 import numpy as np
+from typing import List
 
 
 class Network[T]:
@@ -13,10 +14,13 @@ class Network[T]:
         self.delta_params = delta_params
         self.caches = caches
 
-    def forward(self, rawdata):  # todo
-        pass
+    def forward(self, rawdata) -> List[Tensor]:
+        data = self.input_layer.forward()
+        for layer in self.layers:
+            data = layer.forward(data)
+        return data
 
-    def backpropagation(self):  # todo
+    def backpropagation(self):  # todo go through all layers
         pass
 
     def initialize_params_random(self):
