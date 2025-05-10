@@ -2,7 +2,8 @@ from input_layer import InputLayer
 from layer_interface import LayerInterface
 from tensor import Tensor
 from typing import List
-import json
+import numpy as np
+from fully_connected_layer import FullyConnectedLayer
 
 class Network:
     def __init__(self, input_layer: InputLayer, layers: list[LayerInterface], delta_params: List[Tensor], caches):
@@ -13,22 +14,41 @@ class Network:
 
   
 
-    def forward(self):  # todo
+    def forward(self, data: List[np.ndarray]):  # todo
         self.caches = []
 
-        data = self.input_layer.forward(self.input_layer.in_tensors, self.input_layer.out_tensors)
-
-        self.caches.append(data)
+        in_tensors = self.input_layer.forward(data)
+        out_tensors = [Tensor.empty_like(tensor) for tensor in in_tensors]
 
         for layer in self.layers:
-            data = layer.forward(data, layer.out_tensors)
-            self.caches.append(data)
-        return data
-    
+            out_tensors = layer.forward(in_tensors, out_tensors)
+            self.caches.append(out_tensors)
 
+        return out_tensors
+    
+    """
+    def initialize_params_random(self):
+        for layer in self.layers:
+            if isinstance(layer, FullyConnectedLayer):
+                shape = layer.weight_matrix.shape
+                layer.weight_matrix = Tensor(elements=np.random.rand(shape.axis[0],shape.axis[1]) - 0.5)
+
+                shape = layer.bias_matrix.shape
+                layer.bias_matrix = Tensor(elements=np.random.rand(shape.axis[0]) - 0.5)
+
+    """
 
     def backprop(self): 
-        pass
+
+        out_tensors = self.caches[-1]
+        in_tensors = self.caches[-2]
+
+        for layer in reversed(self.layers):
+            out_tensors = layer.backward(out_tensors, in_tensors)
+            in_tensors = self.caches[self.layers.index(layer) - 1] if self.layers.index(layer) > 0 else None
+
+        return out_tensors
+        
 
         
 
