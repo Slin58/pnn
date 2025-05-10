@@ -10,19 +10,8 @@ class InputLayer[T](LayerInterface):
     def __init__(self):
         super().__init__()
 
-    def forward[T](self) -> Tensor:
-        # name "mnist_784" corresponds to the 70 000-sample MNIST set
-        mnist = fetch_openml("mnist_784", version=1, as_frame=False)
+    def forward[T](self, data: List[np.ndarray]) -> List[Tensor]:
 
-    
-        target = mnist.target.astype(int)
+        data = [Tensor(a) for a in data]
 
-        # Convert the labels to one-hot encoding
-        # One-hot encode the labels
-        y = np.zeros((target.size, 10))
-        y[np.arange(target.size), target] = 1
-
-        data = [Tensor(a) for a in mnist.data]
-        labels = [Tensor(a) for a in y]
-
-        return data, labels
+        return data
