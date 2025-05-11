@@ -2,6 +2,10 @@ import numpy as np
 from network import Network
 from tensor import Tensor
 from typing import List, Tuple
+from batch_generator import BatchGenerator
+from loss.loss_interface import LossInterface 
+import logging
+
 
 class SGDFlavor:
     """Base class for parameter‐update “flavors”."""
@@ -22,7 +26,12 @@ class VanillaSGD(SGDFlavor):
     def update(self, params, grads):
         for p, g in zip(params, grads):
             w, b = p
-            w -= self.lr * g
+            # Update weights in the direction of the gradient
+            # with a learning rate
+            # new_weight = existing_weight — learning_rate * gradient
+            # if learning rate is too small, gradient descent can be slow
+            # if learning rate is too large, gradient descent can overshoot the minimum
+            w -= self.lr * g 
             b -= self.lr * g
 
 
@@ -33,18 +42,21 @@ class SGDTrainer:
     """
     def __init__(
         self,
-        batch_size=1,
-        num_epochs=10,
-        shuffle=True,
+        batch_generator: BatchGenerator,
+        loss: LossInterface,
         update_mechanism: SGDFlavor = VanillaSGD(),
     ):
-        self.batch_size = batch_size
-        self.num_epochs = num_epochs
-        self.shuffle = shuffle
+        
+        self.batch_generator = batch_generator
+        self.loss = loss
         self.update_mechanism = update_mechanism
 
+        self.history = []
 
-    def optimize(self, network: Network, data: List[Tensor], labels: List[Tensor]):
+
+
+
+    def optimize(self, network: Network): 
         """
         Run SGD for `num_epochs` over `data` on `network`.
 
@@ -54,35 +66,31 @@ class SGDTrainer:
           - compute_loss_and_grads(X_batch, y_batch) → scalar loss
         data must be a list of Tensors, labels must be a list of Tensors.
         """
-        N = len(data)
+        self.history = []
 
-        history = []
+        for epoch, data, labels in self.batch_generator:
 
-        for epoch in range(1, self.num_epochs + 1):
-            if self.shuffle:
-                perm = np.random.permutation(N)
-                data = [data[i] for i in perm]
-                labels = [labels[i] for i in perm]
+            # Forward
+            predicted = network.forward(data) #Input layer converts data to Tensors
+            loss_value = self.loss.forward(
+                predicted,
+                [Tensor(a) for a in labels],# Convert from numpy arrays to Tensors
+                )
+            
+            logging.info(f"Epoch {epoch}: Loss = {loss_value}")
+            
+            # Backward
+            predicted = self.loss.backward(
+                predicted,
+                [Tensor(a) for a in labels],# Convert from numpy arrays to Tensors
+                )
+            network.backprop()
 
-
-            epoch_loss = 0.0
-            for i in range(0, N, self.batch_size):
-                
-                data_batch = data[i:i + self.batch_size]
-                labels_batch = labels[i:i + self.batch_size]
-
-                # forward & backward: populates network.grads
-                loss = network.backprop(data_batch, labels_batch)
-                epoch_loss += loss * len(data_batch)
-
-                # update params in-place
-                self.update_mechanism.update(params=network.get_params(), grads=network.get_deltas())
-
-            avg_loss = epoch_loss / N
-            history.append(avg_loss)
-            print(f"[Epoch {epoch}/{self.num_epochs}] loss = {avg_loss:.6f}")
-
-        return history
+            # Update params (weights and biases)
+            params = network.get_params()
+            grads = network.get_deltas()
+            self.update_mechanism.update(params, grads)
+            self.history.append(loss_value)
 
 
 
