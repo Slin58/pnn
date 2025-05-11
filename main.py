@@ -9,10 +9,21 @@ from activations.relu_layer import ActivationsReLULayer
 from softmax_layer import SoftmaxOutputLayer
 
 if __name__ == '__main__':
-    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(amount_nodes_in=3, amount_nodes_out=2)],
-                      delta_params=[], caches="sample.json")
+    fc_layer = FullyConnectedLayer(in_shape=Shape(axis=[2, 1]), out_shape=Shape(axis=[2,1]))
+    fc_layer.weights = Tensor(elements=np.array([[3, 5], [4, 6]], dtype=np.float64))
+    fc_layer.bias = Tensor(elements=np.array([0.5, 0.6], dtype=np.float64))
 
-    #network.initialize_params_random()
+    in_tensors = [Tensor(elements=np.array([1, 2], dtype=np.float64))]
+    out_tensors = [Tensor(elements=np.array([0, 0], dtype=np.float64))]
+
+    fc_layer.forward(in_tensors, out_tensors)
+    print(out_tensors[0].elements)
+
+    out_tensors[0].deltas = np.array([8, 9])
+    fc_layer.backward(out_tensors, in_tensors)
+
+    print(in_tensors[0].deltas)
+
 
     """
     # test FullyConnectedLayer forward:
@@ -26,8 +37,12 @@ if __name__ == '__main__':
     print("Forward: ", result_forward[0].elements)
     """
 
-    # test FullyConnectedLayer forward: #111 100 Start Gewichte
-    for x in range(0, 10):
+    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(in_shape=Shape(axis=[3, 1]), out_shape=Shape(axis=[2, 1]))],
+                      delta_params=[], caches="sample.json")
+
+
+    # test FullyConnectedLayer forward:
+    for x in range(0, 0):
         list_in_tensors = [Tensor(elements=np.array([1.0, 2.0, 3.0], dtype=np.float64)),
                            Tensor(elements=np.array([2.0, 3.0, 1.0], dtype=np.float64)),
                            Tensor(elements=np.array([3.0, 1.0, 2.0], dtype=np.float64))]
