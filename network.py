@@ -25,6 +25,19 @@ class Network:
             self.caches.append(out_tensors)
 
         return out_tensors
+
+    def backprop(self): 
+
+        out_tensors = self.caches[-1]
+        in_tensors = self.caches[-2]
+
+        for layer in reversed(self.layers):
+            out_tensors = layer.backward(out_tensors, in_tensors)
+            in_tensors = self.caches[self.layers.index(layer) - 1] if self.layers.index(layer) > 0 else None
+
+        return 
+        
+
     
     """
     def initialize_params_random(self):
@@ -37,20 +50,7 @@ class Network:
                 layer.bias_matrix = Tensor(elements=np.random.rand(shape.axis[0]) - 0.5)
 
     """
-
-    def backprop(self): 
-
-        out_tensors = self.caches[-1]
-        in_tensors = self.caches[-2]
-
-        for layer in reversed(self.layers):
-            out_tensors = layer.backward(out_tensors, in_tensors)
-            in_tensors = self.caches[self.layers.index(layer) - 1] if self.layers.index(layer) > 0 else None
-
-        return out_tensors
-        
-
-        
+ 
 
     def get_weights(self):
         weights = []
@@ -69,12 +69,23 @@ class Network:
     def get_params(self):
         return [(w, b) for w, b in zip(self.get_weights(), self.get_biases())]
     
-    def get_deltas(self):
-        deltas = []
+    
+    def get_delta_weights(self):
+        delta_weights = []
         for layer in self.layers:
             if hasattr(layer, 'delta_weights'):
-                deltas.append(layer.delta_weights)
-        return deltas
+                delta_weights.append(layer.delta_weights)
+        return delta_weights
+    
+    def get_delta_biases(self):
+        delta_biases = []
+        for layer in self.layers:
+            if hasattr(layer, 'delta_biases'):
+                delta_biases.append(layer.delta_biases)
+        return delta_biases
+    
+    def get_deltas(self):
+        return [(dw, db) for dw, db in zip(self.get_delta_weights(), self.get_delta_biases())]
 
 
 
