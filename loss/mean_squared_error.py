@@ -1,50 +1,45 @@
+import numpy as np
+from loss.loss_interface import LossInterface
 from tensor import Tensor
+from typing import List
 
-class MeanSquaredError:
+class MeanSquaredError(LossInterface):
 
     def __init__(self):
-        pass
+        super().__init__()
 
-    def forward(self, in_tensor: list[Tensor], labels: list[Tensor]) -> Tensor:
+    def forward(self, predictions: List[Tensor], labels: List[Tensor]) -> float:
         """
-        Formula:
-        MSE = (1/n) * Σ (x_i - t_i)^2
+        Compute the mean squared error over all tensors and their elements:
+            L = (1 / N) * Σ_i Σ_j (x_{i,j} - t_{i,j})^2
+        where N = total number of elements across all tensors.
         """
+        total_loss = 0.0
+        total_elements = 0
 
-        mse = []
+        for pred_tensor, label_tensor in zip(predictions, labels):
+            x = pred_tensor.elements
+            t = label_tensor.elements
+            # accumulate squared error
+            total_loss += np.sum((x - t) ** 2)
+            total_elements += x.size
 
-        for i in range(len(in_tensor.elements)) and range(len(labels.elements)):
-            n = len(in_tensor.elements[i])
-            sum = 0
-            for j in range(len(in_tensor.elements[i])) and range(len(labels.elements[i])):
-                sum += (in_tensor.elements[i][j] - labels.elements[i][j]) ** 2
+        # return the mean over all elements
+        return total_loss / total_elements
 
-            mse.append([sum / n])
-
-        return Tensor(
-            elements=mse,
-            shape=None,
-            deltas=None
-        )
-
-    def backward(self, in_tensor: list[Tensor], labels: list[Tensor]) -> Tensor:
+    def backward(self, predictions: List[Tensor], labels: List[Tensor]) -> List[Tensor]:
         """
-        Formula:
-        MSE_backward = (2/n) * (x_i - t_i)
+        Compute the gradient of MSE w.r.t. each prediction:
+            ∂L/∂x_{i,j} = (2 / N) * (x_{i,j} - t_{i,j})
+        Stores each gradient in predictions[*].deltas and returns predictions.
         """
+        # first compute total number of elements to keep N consistent
+        total_elements = sum(pred.elements.size for pred in predictions)
 
-        mse_matrix = []
-        for i in range(len(in_tensor.elements)) and range(len(labels.elements)):
-            a = 2 / len(in_tensor.elements[i])
-            inner_list = []
-            for j in range(len(in_tensor.elements[i])) and range(len(labels.elements[i])):
-                mse_backwards = a * (in_tensor.elements[i][j] - labels.elements[i][j])
-                inner_list.append(mse_backwards)
+        for pred_tensor, label_tensor in zip(predictions, labels):
+            x = pred_tensor.elements
+            t = label_tensor.elements
+            grad = (2.0 / total_elements) * (x - t)
+            pred_tensor.deltas = grad
 
-            mse_matrix.append(inner_list)
-
-        return Tensor(
-            elements=mse_matrix,
-            shape=None,
-            deltas=None
-        )
+        return predictions

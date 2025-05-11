@@ -14,3 +14,8 @@ class Tensor:
         self.elements = elements  # data of tensor
         self.shape = Shape(axis=elements.shape)
         self.deltas = np.empty_like(elements)  # deltas for backpropagation
+
+    
+    @classmethod
+    def empty_like(cls, tensor: 'Tensor'):
+        return cls(np.empty_like(tensor.elements))

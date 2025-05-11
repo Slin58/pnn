@@ -1,53 +1,39 @@
+import numpy as np
+from loss.loss_interface import LossInterface
 from tensor import Tensor
-import math
+from typing import List
 
-
-class CrossEntropy:
+class CrossEntropy(LossInterface):
 
     def __init__(self):
-        pass
+        super().__init__()
 
-    def forward(seld, in_tensor: list[Tensor], labels: list[Tensor]) -> Tensor:
+    def forward(self, predictions: List[Tensor], labels: List[Tensor]) -> float:
         """
-        Formula:
-        CrossEntropy = -Σ (t_i * log(x_i))
+        Compute the total cross-entropy loss:
+            L = - Σ_i Σ_j (t_{i,j} * log(x_{i,j}))
+        where:
+          - i indexes over samples / tensors
+          - j indexes over the elements within each tensor
         """
+        total_loss = 0.0
+        for pred_tensor, label_tensor in zip(predictions, labels):
+            # For numerical stability, clip predictions away from 0 (log(0) is undefined)
+            x = np.clip(pred_tensor.elements, 1e-12, 1.0)
+            t = label_tensor.elements
+            total_loss -= np.sum(t * np.log(x))
+        return total_loss
 
-        cross_entropy = []
-
-        for i in range(len(in_tensor.elements)) and range(len(labels.elements)):
-            result_per_sample = 0
-            # inner_list = []
-            for j in range(len(in_tensor.elements[i])) and range(len(labels.elements[i])):
-                result_per_sample += labels.elements[i][j] * math.log(in_tensor.elements[i][j])
-
-            cross_entropy.append([-result_per_sample])
-
-        return Tensor(
-            elements=cross_entropy,
-            shape=None,
-            deltas=None
-        )
-
-    def backward(self, in_tensor: list[Tensor], labels: list[Tensor]) -> Tensor:
+    def backward(self, predictions: List[Tensor], labels: List[Tensor]) -> List[Tensor]:
         """
-        Formula:
-        CrossEntropy_backward = - t_i / x_i
+        Compute the gradient of the loss w.r.t. the predictions:
+            ∂L/∂x_{i,j} = - t_{i,j} / x_{i,j}
+        Stores the result in predictions[*].deltas and returns the list of prediction tensors.
         """
-
-        back_prop_cross_entropy = []
-
-        for i in range(len(in_tensor.elements)) and range(len(labels.elements)):
-            res = 0
-            inner_list = []
-            for j in range(len(in_tensor.elements[i])) and range(len(labels.elements[i])):
-                res = - (labels.elements[i][j] / in_tensor.elements[i][j])
-                inner_list.append(res)
-
-            back_prop_cross_entropy.append(inner_list)
-
-        return Tensor(
-            elements=back_prop_cross_entropy,
-            shape=None,
-            deltas=None
-        )
+        for pred_tensor, label_tensor in zip(predictions, labels):
+            # Clip again to match forward numerical stability
+            x = np.clip(pred_tensor.elements, 1e-12, 1.0)
+            t = label_tensor.elements
+            grad = - t / x
+            pred_tensor.deltas = grad
+        return predictions

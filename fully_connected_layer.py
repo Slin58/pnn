@@ -8,16 +8,12 @@ class FullyConnectedLayer(LayerInterface):
 
     def __init__(self, amount_nodes_in: int, amount_nodes_out: int):
         super().__init__()
-
+        
         self.amount_nodes_in = amount_nodes_in
         self.amount_nodes_out = amount_nodes_out
-        self.weight_matrix = Tensor(elements=np.zeros((amount_nodes_out, amount_nodes_in)))
-        self.bias_matrix = Tensor(elements=np.zeros(amount_nodes_out))
+        self.weight_matrix = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(amount_nodes_out, amount_nodes_in)))
+        self.bias_matrix = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(amount_nodes_out,)))
 
-    # def __init__(self, weight_matrix: Tensor, biases: Tensor):
-    #    super().__init__()
-    #    self.weight_matrix = weight_matrix
-    #    self.biases = biases
 
     def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]) -> List[Tensor]:
 
