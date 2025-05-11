@@ -1,3 +1,4 @@
+from fully_connected_layer import FullyConnectedLayer
 from input_layer import InputLayer
 from layer_interface import LayerInterface
 from tensor import Tensor
@@ -95,5 +96,5 @@ class Network:
 
     def load_params(self):
         # todo schleife durch gesamtes Netz und alle Weights an die gespeicherten Daten anpassen
-        #  -> dafür load_params von Tensor nutzen
-        ...
+        #  -> dafür load_params von LayerInterface nutzen
+        pass
