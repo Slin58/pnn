@@ -1,4 +1,3 @@
-from fully_connected_layer import FullyConnectedLayer
 from input_layer import InputLayer
 from layer_interface import LayerInterface
 from tensor import Tensor
@@ -7,7 +6,7 @@ import numpy as np
 from fully_connected_layer import FullyConnectedLayer
 
 class Network:
-    def __init__(self, input_layer: InputLayer, layers: list[LayerInterface], delta_params: List[Tensor], caches):
+    def __init__(self, input_layer: InputLayer, layers: list[LayerInterface], delta_params: List[Tensor]=[], caches:List[Tensor]=[]):
         self.input_layer = input_layer
         self.layers = layers
         self.delta_params = delta_params
@@ -34,9 +33,23 @@ class Network:
 
         for layer in reversed(self.layers):
             out_tensors = layer.backward(out_tensors, in_tensors)
+
+            if isinstance(layer, FullyConnectedLayer):
+
+                # Calculate delta weights and biases (function works for weights and biases)
+                layer.calculate_delta_weights(out_tensors, in_tensors)
+
             in_tensors = self.caches[self.layers.index(layer) - 1] if self.layers.index(layer) > 0 else None
 
         return 
+    
+
+    def get_fc_layers(self) -> List[FullyConnectedLayer]:
+        fc_layers = []
+        for layer in self.layers:
+            if isinstance(layer, FullyConnectedLayer):
+                fc_layers.append(layer)
+        return fc_layers
         
 
     
@@ -53,41 +66,23 @@ class Network:
     """
  
 
-    def get_weights(self):
-        weights = []
-        for layer in self.layers:
-            if hasattr(layer, 'weight_matrix'):
-                weights.append(layer.weight_matrix)
-        return weights
+    def get_weights(self) -> List[np.ndarray]:
+        return [layer.weights.elements for layer in self.get_fc_layers()]
     
     def get_biases(self):
-        biases = []
-        for layer in self.layers:
-            if hasattr(layer, 'biases'):
-                biases.append(layer.biases)
-        return biases
+        return [layer.bias.elements for layer in self.get_fc_layers()]
     
     def get_params(self):
-        return [(w, b) for w, b in zip(self.get_weights(), self.get_biases())]
-    
+        return [(w, b) for w, b in zip(self.get_weights(), self.get_biases())]    
     
     def get_delta_weights(self):
-        delta_weights = []
-        for layer in self.layers:
-            if hasattr(layer, 'delta_weights'):
-                delta_weights.append(layer.delta_weights)
-        return delta_weights
+        return [layer.weights.deltas for layer in self.get_fc_layers()]
     
     def get_delta_biases(self):
-        delta_biases = []
-        for layer in self.layers:
-            if hasattr(layer, 'delta_biases'):
-                delta_biases.append(layer.delta_biases)
-        return delta_biases
+        return [layer.bias.deltas for layer in self.get_fc_layers()]
     
     def get_deltas(self):
         return [(dw, db) for dw, db in zip(self.get_delta_weights(), self.get_delta_biases())]
-
 
 
     def save_params(self):
