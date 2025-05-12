@@ -24,6 +24,7 @@ class MeanSquaredError(LossInterface):
             total_loss += np.sum((x - t) ** 2)
             total_elements += x.size
 
+
         # return the mean over all elements
         return total_loss / total_elements
 

@@ -5,6 +5,12 @@ from typing import List
 
 class SoftmaxOutputLayer(LayerInterface):
 
+    def __init__(self, in_shape: Shape, out_shape: Shape):
+        super().__init__()
+        self.in_shape = in_shape
+        self.out_shape = out_shape
+
+
     def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]) -> List[Tensor]:
         """
         Forward-Pass:
@@ -23,10 +29,6 @@ class SoftmaxOutputLayer(LayerInterface):
 
         return out_tensors
 
-
-
-
-      
 
     def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         """

@@ -13,12 +13,13 @@ from batch_generator import BatchGenerator
 from mnist_dataset import MNISTDataset
 
 if __name__ == '__main__':
-    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[1, 1]))],
+    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[10, 1])),
+                                                        SoftmaxOutputLayer(in_shape=Shape([10,1]), out_shape=Shape([10,1]))],
                                                         #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[50, 1])),
                                                         #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[1, 1]))],
                       delta_params=[], caches="sample.json")
 
-    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.1, amountEpochs=1)
+    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.1, amountEpochs=10)
     sgd.optimize(network=network, mnist=MNISTDataset())
 
 

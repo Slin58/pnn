@@ -25,6 +25,7 @@ class Network:
 
             out_tensors = layer.forward(in_tensors, out_tensors)
             self.caches.append(out_tensors)
+            in_tensors = out_tensors
 
         return out_tensors
 

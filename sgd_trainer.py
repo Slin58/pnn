@@ -20,7 +20,9 @@ class SGDTrainer():
             predicted = network.forward(mnist.data)
             forward = self.loss.forward(predictions=predicted, labels=mnist.labels)
             print("Loss: ", forward)
-            network.backprop(inputs=predicted, outputs=forward) #todo outputs falsch wahrscheinlich
+            loss = self.loss.backward(predicted, mnist.labels)
+            
+            network.backprop(in_tensors=predicted, out_tensors=loss) #todo outputs falsch wahrscheinlich
 
             for layer in network.layers:
                 if isinstance(layer, FullyConnectedLayer):
