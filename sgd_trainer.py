@@ -14,12 +14,13 @@ class SGDTrainer():
 
         mnist.data = mnist.data[0:50]
         mnist.labels = mnist.labels[0:50]
+        print("label:", type(mnist.labels[0]))
 
         for epoch in range(self.amountEpochs):
             predicted = network.forward(mnist.data)
             forward = self.loss.forward(predictions=predicted, labels=mnist.labels)
             print("Loss: ", forward)
-            network.backprop(inputs=predicted, outputs=forward)
+            network.backprop(inputs=predicted, outputs=forward) #todo outputs falsch wahrscheinlich
 
             for layer in network.layers:
                 if isinstance(layer, FullyConnectedLayer):

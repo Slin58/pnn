@@ -3,6 +3,7 @@ from layer_interface import LayerInterface
 from tensor import Tensor
 from typing import List
 import numpy as np
+import numpy.typing as npt
 from fully_connected_layer import FullyConnectedLayer
 
 class Network:
@@ -18,7 +19,9 @@ class Network:
         in_tensors = self.input_layer.forward(data)
 
         for layer in self.layers:
-            out_tensors = [Tensor] * layer.out_shape.axis[0]
+            out_tensors = []
+            for _ in in_tensors:
+                out_tensors.append(Tensor(elements= np.zeros(layer.out_shape.axis[0], dtype=np.float64)))
 
             out_tensors = layer.forward(in_tensors, out_tensors)
             self.caches.append(out_tensors)
