@@ -16,18 +16,19 @@ class Network:
         self.caches = []
 
         in_tensors = self.input_layer.forward(data)
-        out_tensors = [Tensor.empty_like(tensor) for tensor in in_tensors]
 
         for layer in self.layers:
+            out_tensors = [Tensor] * layer.out_shape.axis[0]
+
             out_tensors = layer.forward(in_tensors, out_tensors)
             self.caches.append(out_tensors)
 
         return out_tensors
 
-    def backprop(self): 
+    def backprop(self, in_tensors, out_tensors):
 
-        out_tensors = self.caches[-1]
-        in_tensors = self.caches[-2]
+        #out_tensors = self.caches[-1]
+        #in_tensors = self.caches[-2]
 
         for layer in reversed(self.layers):
             out_tensors = layer.backward(out_tensors, in_tensors)
@@ -36,11 +37,8 @@ class Network:
 
                 # Calculate delta weights and biases (function works for weights and biases)
                 layer.calculate_delta_weights(out_tensors, in_tensors)
-
-            in_tensors = self.caches[self.layers.index(layer) - 1] if self.layers.index(layer) > 0 else None
-
-        return 
-    
+            #if self.layers.index(layer) > 0:
+            #    in_tensors = self.caches[self.layers.index(layer) - 1]
 
     def get_fc_layers(self) -> List[FullyConnectedLayer]:
         fc_layers = []

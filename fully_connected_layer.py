@@ -11,15 +11,20 @@ class FullyConnectedLayer(LayerInterface):
 
         self.in_shape = in_shape
         self.out_shape = out_shape
-        self.weights = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(out_shape.axis[0], in_shape.axis[0])))
+        self.weights = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(in_shape.axis[0], out_shape.axis[0])))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(out_shape.axis[0],)))
 
     def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]) -> List[Tensor]:
         for x in range(len(in_tensors)):
             # out_tensor[x].elements = out_tensor[x].shape.axis[0]
+            print(f"Range out_tensor {range(in_tensors[x].shape.axis[0])}")
+
             for i in range(out_tensors[x].shape.axis[0]):
                 result = 0
                 for j in range(in_tensors[x].shape.axis[0]):
+                    print("i: ", i)
+                    print("j: ", j)
+                    print("Weight Shape", self.weights.elements.shape)
                     result += in_tensors[x].elements[j] * self.weights.elements[j][i]
                 result += self.bias.elements[i]
                 out_tensors[x].elements[i] = result
