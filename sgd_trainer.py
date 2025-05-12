@@ -12,8 +12,8 @@ class SGDTrainer():
 
     def optimize(self, network, mnist):  # todo nur batchSize an Daten aus mnist, shuffle
 
-        mnist.data = mnist.data[0:50]
-        mnist.labels = mnist.labels[0:50]
+        mnist.data = mnist.data[0:1]
+        mnist.labels = mnist.labels[0:1]
         print("label:", type(mnist.labels[0]))
 
         for epoch in range(self.amountEpochs):
@@ -21,7 +21,7 @@ class SGDTrainer():
             forward = self.loss.forward(predictions=predicted, labels=mnist.labels)
             print("Loss: ", forward)
             loss = self.loss.backward(predicted, mnist.labels)
-            
+
             network.backprop(in_tensors=predicted, out_tensors=loss) #todo outputs falsch wahrscheinlich
 
             for layer in network.layers:

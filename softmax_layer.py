@@ -27,6 +27,8 @@ class SoftmaxOutputLayer(LayerInterface):
             exp_x   = np.exp(x_shift) # wendet e hoch x auf jedes element an
             out_tensor.elements = exp_x / np.sum(exp_x, axis=-1, keepdims=True) # Normalisierung
 
+            print(f"Softmax: {out_tensor.elements}")
+
         return out_tensors
 
 
