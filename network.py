@@ -13,9 +13,7 @@ class Network:
         self.delta_params = delta_params
         self.caches = caches
 
-  
-
-    def forward(self, data: List[np.ndarray]):  # todo
+    def forward(self, data: List[np.ndarray]):
         self.caches = []
 
         in_tensors = self.input_layer.forward(data)

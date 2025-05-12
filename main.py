@@ -7,22 +7,18 @@ from fully_connected_layer import FullyConnectedLayer
 from tensor import Tensor, Shape
 from activations.relu_layer import ActivationsReLULayer
 from softmax_layer import SoftmaxOutputLayer
+from sgd_trainer import SGDTrainer
+from loss.mean_squared_error import MeanSquaredError
+from batch_generator import BatchGenerator
+from mnist_dataset import MNISTDataset
 
 if __name__ == '__main__':
-    fc_layer = FullyConnectedLayer(in_shape=Shape(axis=[2, 1]), out_shape=Shape(axis=[2,1]))
-    fc_layer.weights = Tensor(elements=np.array([[3, 5], [4, 6]], dtype=np.float64))
-    fc_layer.bias = Tensor(elements=np.array([0.5, 0.6], dtype=np.float64))
+    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[50, 1])), FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[50, 1])),FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[1, 1]))],
+                      delta_params=[], caches="sample.json")
+    mnist = MNISTDataset()
+    sgd = SGDTrainer(loss=MeanSquaredError(), batch_generator=BatchGenerator(dataset=mnist),)
+    sgd.optimize(network)
 
-    in_tensors = [Tensor(elements=np.array([1, 2], dtype=np.float64))]
-    out_tensors = [Tensor(elements=np.array([0, 0], dtype=np.float64))]
-
-    fc_layer.forward(in_tensors, out_tensors)
-    print(out_tensors[0].elements)
-
-    out_tensors[0].deltas = np.array([8, 9])
-    fc_layer.backward(out_tensors, in_tensors)
-
-    print(in_tensors[0].deltas)
 
 
     """
@@ -37,6 +33,8 @@ if __name__ == '__main__':
     print("Forward: ", result_forward[0].elements)
     """
 
+
+    """
     network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(in_shape=Shape(axis=[3, 1]), out_shape=Shape(axis=[2, 1]))],
                       delta_params=[], caches="sample.json")
 
@@ -133,3 +131,4 @@ if __name__ == '__main__':
 
         # todo loss function -> Cross-Entropy, Mean-Squared Error
         # todo Optimizer: Standard Stochastik Gradient Descent
+        """

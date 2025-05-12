@@ -3,7 +3,7 @@ import numpy as np
 
 from mnist_dataset import MNISTDataset
 
-class BatchGenerator(Generic[T]):
+class BatchGenerator[T]():
     """
     Erzeugt Batches für mehrere Epochen bis max_epochs.
     """
