@@ -1,6 +1,5 @@
-from layer_interface import LayerInterface
-from tensor import Tensor, Shape
-from sklearn.datasets import load_digits
+from layer.layer_interface import LayerInterface
+from tensor import Tensor
 import numpy as np
 from typing import List
 

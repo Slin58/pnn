@@ -1,5 +1,4 @@
-import unittest
-from fully_connected_layer import FullyConnectedLayer 
+from layer.fully_connected_layer import FullyConnectedLayer
 import unittest
 import numpy as np
 from tensor import Tensor, Shape

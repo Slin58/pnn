@@ -1,4 +1,4 @@
-from fully_connected_layer import FullyConnectedLayer
+from layer.fully_connected_layer import FullyConnectedLayer
 from loss.loss_interface import LossInterface
 import numpy as np
 
@@ -21,8 +21,8 @@ class SGDTrainer():
         for epoch in range(self.amountEpochs):
 
             predicted = network.forward(mnist.data)
-            print("Expected Label: ", mnist.labels[0].elements)
-            print("Predicted Label: ", predicted[0].elements)
+            #print("Expected Label: ", mnist.labels[0].elements)
+            #print("Predicted Label: ", predicted[0].elements)
             forward = self.loss.forward(predictions=predicted, labels=mnist.labels)
             print("Loss: ", forward)
             loss = self.loss.backward(predictions=predicted, labels=mnist.labels)
@@ -32,10 +32,5 @@ class SGDTrainer():
 
             for layer in network.layers:
                 if isinstance(layer, FullyConnectedLayer):
-                    #print("Weight: ", layer.weights.elements)
-                    #print("Weight Size: ", layer.weights.elements.shape)
-                    #print("Weight Deltas: ", layer.weights.deltas)
-                    #print("Weight Sorted: ", layer.weights.deltas)
-                    #print("weight Deltas Size: ", layer.weights.deltas.shape)
                     layer.weights.elements -= self.learningRate * layer.weights.deltas
                     layer.bias.elements -= self.learningRate * layer.bias.deltas

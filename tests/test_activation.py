@@ -1,8 +1,7 @@
 import unittest
 from activations.relu_layer import ActivationsReLULayer as ReLU
 from activations.sigmoid_layer import ActivationsSigmoidLayer as Sigmoid
-from activations.tanh_layer    import ActivationsTanhLayer     as Tanh
-from softmax_layer              import SoftmaxOutputLayer      as Softmax
+from activations.softmax_layer import SoftmaxOutputLayer      as Softmax
 from tensor                     import Tensor
 import numpy as np
 

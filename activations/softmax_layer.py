@@ -1,6 +1,6 @@
-from layer_interface import LayerInterface
+from layer.layer_interface import LayerInterface
 import numpy as np
-from tensor import Tensor, Shape
+from tensor import Tensor
 from typing import List
 
 
@@ -21,7 +21,6 @@ class SoftmaxOutputLayer(LayerInterface):
             summe_in_tensor = np.sum(np.exp(clipped_elements))
             out_tensor.elements = np.exp(clipped_elements) / summe_in_tensor
 
-        #print(out_tensors[0].elements)
 
         def forward2(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
             """

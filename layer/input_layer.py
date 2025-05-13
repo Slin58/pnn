@@ -1,7 +1,5 @@
-from layer_interface import LayerInterface
-from tensor import Tensor, Shape
-from sklearn.datasets import fetch_openml
-import numpy as np
+from layer.layer_interface import LayerInterface
+from tensor import Tensor
 import numpy.typing as npt
 
 from typing import List

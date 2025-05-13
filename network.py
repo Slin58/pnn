@@ -1,10 +1,10 @@
-from input_layer import InputLayer
-from layer_interface import LayerInterface
+from layer.input_layer import InputLayer
+from layer.layer_interface import LayerInterface
 from tensor import Tensor
 from typing import List
 import numpy as np
 import numpy.typing as npt
-from fully_connected_layer import FullyConnectedLayer
+from layer.fully_connected_layer import FullyConnectedLayer
 
 
 class Network:
@@ -30,7 +30,6 @@ class Network:
                     out_tensors.append(Tensor(elements=np.zeros(in_tensors[0].shape.axis[0], dtype=Tensor.float_class)))
 
             layer.forward(in_tensors, out_tensors)
-            #print("out_tensors:", out_tensors[0].elements)
             self.caches.append(out_tensors)
             # in_tensors von nächstem Layer sind out_tensors dieses Layers
             in_tensors = out_tensors
@@ -48,10 +47,9 @@ class Network:
                 in_tensors = self.input_layer.forward(data)
 
             layer.backward(out_tensors=out_tensors, in_tensors=in_tensors)
-            #print("Type: ", type(layer))
-            #print("Deltas Backprop: ", in_tensors[0].deltas)
+
             if isinstance(layer, FullyConnectedLayer):
-                layer.calculate_delta_weights(out_tensors, in_tensors)  # todo weight_delta second part empty
+                layer.calculate_delta_weights(out_tensors, in_tensors)
 
     def get_fc_layers(self) -> List[FullyConnectedLayer]:
         fc_layers = []

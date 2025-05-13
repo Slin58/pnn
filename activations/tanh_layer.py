@@ -1,6 +1,6 @@
-from layer_interface import LayerInterface
+from layer.layer_interface import LayerInterface
 import numpy as np
-from tensor import Tensor, Shape
+from tensor import Tensor
 from typing import List
 
 class ActivationsTanhLayer(LayerInterface):
