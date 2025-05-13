@@ -11,23 +11,26 @@ from sgd_trainer import SGDTrainer
 from loss.mean_squared_error import MeanSquaredError
 from batch_generator import BatchGenerator
 from mnist_dataset import MNISTDataset
+from activations.sigmoid_layer import ActivationsSigmoidLayer
+from loss.cross_entropy import CrossEntropy
 
 if __name__ == '__main__':
     network = Network(
         input_layer=InputLayer(),
         layers=[
-            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[10, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[100, 1])),
+            ActivationsReLULayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[100, 1]), out_shape=Shape(axis=[50, 1])),
+            ActivationsSigmoidLayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[10, 1])),
             SoftmaxOutputLayer()
         ],
-            #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[50, 1])),
-            #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[1, 1]))],
         delta_params=[],
         caches=[]
     )
 
-    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.001, amountEpochs=30)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.1, amountEpochs=200)
     sgd.optimize(network=network, mnist=MNISTDataset())
-    print("Weights: ", network.get_weights())
 
     """
     # test FullyConnectedLayer forward:

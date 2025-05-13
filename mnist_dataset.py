@@ -2,6 +2,7 @@ from typing import List, Tuple
 import numpy as np
 from sklearn.datasets import fetch_openml
 from tensor import Tensor
+import numpy.typing as npt
 
 class MNISTDataset:
     """
@@ -11,7 +12,7 @@ class MNISTDataset:
         self.data, self.labels = self._fetch_data()
         self.num_samples = len(self.data)
 
-    def _fetch_data(self) -> Tuple[List[np.ndarray], List[Tensor]]:
+    def _fetch_data(self) -> Tuple[List[npt.NDArray], List[Tensor]]:
         # MNIST: 70 000 Samples
         mnist = fetch_openml("mnist_784", version=1, as_frame=False)
         target = mnist.target.astype(int)

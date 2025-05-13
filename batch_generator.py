@@ -1,6 +1,6 @@
 from typing import List, Tuple, Generator, Generic
 import numpy as np
-
+import numpy.typing as npt
 from mnist_dataset import MNISTDataset
 
 class BatchGenerator[T]():
@@ -19,7 +19,7 @@ class BatchGenerator[T]():
         self.shuffle = shuffle
         self.max_epochs = max_epochs
 
-    def __iter__(self) -> Generator[Tuple[int, List[np.ndarray], List[np.ndarray]], None, None]:
+    def __iter__(self) -> Generator[Tuple[int, List[npt.NDArray], List[npt.NDArray]], None, None]:
         indices = np.arange(self.dataset.num_samples)
         for epoch in range(1, self.max_epochs + 1):
             if self.shuffle:

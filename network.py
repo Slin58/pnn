@@ -15,7 +15,7 @@ class Network:
         self.delta_params = delta_params
         self.caches = caches
 
-    def forward(self, data: List[np.ndarray]):
+    def forward(self, data: List[npt.NDArray]):
         self.caches = []
 
         # Input Layer
@@ -24,13 +24,13 @@ class Network:
             # initialize enough out_tensors for layer
             out_tensors = []
             for _ in in_tensors:
-
-                if layer == self.layers[-1]:
-                    out_tensors.append(Tensor(elements=np.zeros(in_tensors[-1].shape.axis[0], dtype=np.float64)))
+                if hasattr(layer, 'out_shape'):
+                    out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis[0], dtype=Tensor.float_class)))
                 else:
-                    out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis[0], dtype=np.float64)))
+                    out_tensors.append(Tensor(elements=np.zeros(in_tensors[0].shape.axis[0], dtype=Tensor.float_class)))
 
             layer.forward(in_tensors, out_tensors)
+            #print("out_tensors:", out_tensors[0].elements)
             self.caches.append(out_tensors)
             # in_tensors von nächstem Layer sind out_tensors dieses Layers
             in_tensors = out_tensors
@@ -47,12 +47,9 @@ class Network:
             else:
                 in_tensors = self.input_layer.forward(data)
 
-            print(self.caches)
-            print("i: ", i)
-            print("In_Tensors: ", in_tensors[0].shape.axis[0])
-            print("out_Tensors: ", out_tensors[0].shape.axis[0])
             layer.backward(out_tensors=out_tensors, in_tensors=in_tensors)
-
+            #print("Type: ", type(layer))
+            #print("Deltas Backprop: ", in_tensors[0].deltas)
             if isinstance(layer, FullyConnectedLayer):
                 layer.calculate_delta_weights(out_tensors, in_tensors)  # todo weight_delta second part empty
 
@@ -75,7 +72,7 @@ class Network:
 
     """
 
-    def get_weights(self) -> List[np.ndarray]:
+    def get_weights(self) -> List[npt.NDArray]:
         return [layer.weights.elements for layer in self.get_fc_layers()]
 
     def get_biases(self):

@@ -2,6 +2,8 @@ from typing import List
 import numpy as np
 import numpy.typing as npt
 
+global float_class
+
 
 class Shape:  # Shape with axis: [3,3] refers to a matrix with 3 rows and 3 columns
     def __init__(self, axis: List[int]):
@@ -10,10 +12,12 @@ class Shape:  # Shape with axis: [3,3] refers to a matrix with 3 rows and 3 colu
 
 
 class Tensor:
-    def __init__(self, elements: npt.NDArray[np.float64]):
+    float_class = np.float64
+
+    def __init__(self, elements: npt.NDArray[float_class]):
         self.elements = elements  # data of tensor
         self.shape = Shape(axis=elements.shape)
-        self.deltas = np.empty_like(elements)  # deltas for backpropagation
+        self.deltas = np.zeros_like(elements)  # deltas for backpropagation
 
     
     @classmethod

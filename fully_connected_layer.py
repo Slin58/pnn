@@ -44,7 +44,6 @@ class FullyConnectedLayer(LayerInterface):
         self.weights.deltas /= len(out_tensors)
         self.bias.deltas /= len(out_tensors)
 
-
     def initialize_weights_bias(self, weights: Tensor, bias: Tensor):
         self.weights = weights
         self.bias = bias
