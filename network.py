@@ -20,12 +20,15 @@ class Network:
 
         # Input Layer
         in_tensors = self.input_layer.forward(data)
-
         for layer in self.layers:
             # initialize enough out_tensors for layer
             out_tensors = []
             for _ in in_tensors:
-                out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis[0], dtype=np.float64)))
+
+                if layer == self.layers[-1]:
+                    out_tensors.append(Tensor(elements=np.zeros(in_tensors[-1].shape.axis[0], dtype=np.float64)))
+                else:
+                    out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis[0], dtype=np.float64)))
 
             layer.forward(in_tensors, out_tensors)
             self.caches.append(out_tensors)
