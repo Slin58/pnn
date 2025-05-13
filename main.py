@@ -17,12 +17,11 @@ if __name__ == '__main__':
                                                         SoftmaxOutputLayer(in_shape=Shape([10,1]), out_shape=Shape([10,1]))],
                                                         #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[50, 1])),
                                                         #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[1, 1]))],
-                      delta_params=[], caches="sample.json")
+                      delta_params=[], caches=[])
 
-    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.1, amountEpochs=10)
+    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.001, amountEpochs=2)
     sgd.optimize(network=network, mnist=MNISTDataset())
-
-
+    print("Weights: ", network.get_weights())
 
     """
     # test FullyConnectedLayer forward:

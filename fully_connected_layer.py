@@ -14,7 +14,7 @@ class FullyConnectedLayer(LayerInterface):
         self.weights = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(in_shape.axis[0], out_shape.axis[0])))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(out_shape.axis[0],)))
 
-    def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]) -> List[Tensor]:
+    def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
         for x in range(len(in_tensors)):
             # out_tensor[x].elements = out_tensor[x].shape.axis[0]
 
@@ -26,17 +26,14 @@ class FullyConnectedLayer(LayerInterface):
                 result += self.bias.elements[i]
                 out_tensors[x].elements[i] = result
 
-        return out_tensors
-
-    def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]) -> List[Tensor]:
+    def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         for x in range(len(out_tensors)):
-            for j in range(in_tensors[x].shape.axis[0]):
+            for i in range(in_tensors[x].shape.axis[0]):
                 delta_sum = 0
-                for i in range(out_tensors[x].shape.axis[0]):
-                    delta_sum += out_tensors[x].deltas[i] * self.weights.elements[j][i]
+                for j in range(out_tensors[x].shape.axis[0]):
+                    delta_sum += out_tensors[x].deltas[j] * self.weights.elements[i][j]
 
-                in_tensors[x].deltas[j] = delta_sum
-        return in_tensors
+                in_tensors[x].deltas[i] = delta_sum
 
     def calculate_delta_weights(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         for x in range(len(out_tensors)):

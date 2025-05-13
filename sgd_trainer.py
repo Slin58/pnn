@@ -14,17 +14,22 @@ class SGDTrainer():
 
         mnist.data = mnist.data[0:1]
         mnist.labels = mnist.labels[0:1]
-        print("label:", type(mnist.labels[0]))
 
         for epoch in range(self.amountEpochs):
             predicted = network.forward(mnist.data)
+            print("Predicted: ", predicted[0].elements)
             forward = self.loss.forward(predictions=predicted, labels=mnist.labels)
             print("Loss: ", forward)
-            loss = self.loss.backward(predicted, mnist.labels)
+            loss = self.loss.backward(predictions=predicted, labels=mnist.labels)
+            print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
 
-            network.backprop(in_tensors=predicted, out_tensors=loss) #todo outputs falsch wahrscheinlich
+            network.backprop(data=mnist.data)
 
             for layer in network.layers:
                 if isinstance(layer, FullyConnectedLayer):
+                    print("Weight: ", layer.weights.elements)
+                    print("Weight Size: ", layer.weights.elements.shape)
+                    print("Weight Deltas: ", layer.weights.deltas)
+                    print("weight Deltas Size: ", layer.weights.deltas.shape)
                     layer.weights.elements -= self.learningRate * layer.weights.deltas
                     layer.bias.elements -= self.learningRate * layer.bias.deltas
