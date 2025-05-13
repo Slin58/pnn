@@ -30,6 +30,7 @@ class SGDTrainer():
                     print("Weight: ", layer.weights.elements)
                     print("Weight Size: ", layer.weights.elements.shape)
                     print("Weight Deltas: ", layer.weights.deltas)
+                    #print("Weight Sorted: ", layer.weights.deltas)
                     print("weight Deltas Size: ", layer.weights.deltas.shape)
                     layer.weights.elements -= self.learningRate * layer.weights.deltas
                     layer.bias.elements -= self.learningRate * layer.bias.deltas

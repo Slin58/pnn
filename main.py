@@ -13,13 +13,19 @@ from batch_generator import BatchGenerator
 from mnist_dataset import MNISTDataset
 
 if __name__ == '__main__':
-    network = Network(input_layer=InputLayer(), layers=[FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[10, 1])),
-                                                        SoftmaxOutputLayer()],
-                                                        #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[50, 1])),
-                                                        #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[1, 1]))],
-                      delta_params=[], caches=[])
+    network = Network(
+        input_layer=InputLayer(),
+        layers=[
+            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[10, 1])),
+            SoftmaxOutputLayer()
+        ],
+            #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[50, 1])),
+            #FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[1, 1]))],
+        delta_params=[],
+        caches=[]
+    )
 
-    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.001, amountEpochs=2)
+    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.001, amountEpochs=30)
     sgd.optimize(network=network, mnist=MNISTDataset())
     print("Weights: ", network.get_weights())
 
