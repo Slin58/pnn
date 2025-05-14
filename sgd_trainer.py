@@ -2,9 +2,11 @@ from layer.fully_connected_layer import FullyConnectedLayer
 from loss.loss_interface import LossInterface
 import numpy as np
 
-class SGDTrainer():
 
-    def __init__(self, loss: LossInterface, learningRate: float, amountEpochs: int , batchSize: int=1, shuffle: bool=True):
+class SGDTrainer:
+
+    def __init__(self, loss: LossInterface, learningRate: float, amountEpochs: int, batchSize: int = 1,
+                 shuffle: bool = True):
         self.loss = loss
         self.batchSize = batchSize
         self.learningRate = learningRate
@@ -15,17 +17,16 @@ class SGDTrainer():
 
         for epoch in range(self.amountEpochs):
 
-            i = np.random.randint(0, 1000)
-            data = mnist.data[i - 1:i]
-            labels = mnist.labels[i - 1:i]
-
+            i = np.random.randint(len(mnist.data))
+            data = mnist.data[i:i+1]
+            labels = mnist.labels[i:i+1]
             predicted = network.forward(data)
-            #print("Expected Label: ", labels[0].elements)
-            #print("Predicted Label: ", predicted[0].elements)
+            # print("Expected Label: ", labels[0].elements)
+            # print("Predicted Label: ", predicted[0].elements)
             forward = self.loss.forward(predictions=predicted, labels=labels)
             print("Loss: ", forward)
             loss = self.loss.backward(predictions=predicted, labels=labels)
-            #print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
+            # print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
 
             network.backprop(data=mnist.data)
 

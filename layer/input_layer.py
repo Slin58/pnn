@@ -10,6 +10,6 @@ class InputLayer[T](LayerInterface):
         super().__init__()
 
     def forward[T](self, data: List[npt.NDArray]) -> List[Tensor]:
-        data = [Tensor(a) for a in data]
-
-        return data
+        highest_value = 255
+        data_tensor_list = [Tensor(elements/highest_value) for elements in data]
+        return data_tensor_list

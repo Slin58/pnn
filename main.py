@@ -15,39 +15,57 @@ import numpy as np
 # Timer
 import time
 
-if __name__ == '__main__':
+import cProfile
+import pstats
 
-    start_time = time.time()
 
+def main():
     network = Network(
         input_layer=InputLayer(),
         layers=[
-            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[392, 1])),
-            ActivationsReLULayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[392, 1]), out_shape=Shape(axis=[150, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[512, 1])),
             ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[150, 1]), out_shape=Shape(axis=[50, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[512, 1]), out_shape=Shape(axis=[256, 1])),
             ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[50, 1]), out_shape=Shape(axis=[10, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[256, 1]), out_shape=Shape(axis=[128, 1])),
+            ActivationsSigmoidLayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[128, 1]), out_shape=Shape(axis=[10, 1])),
             SoftmaxOutputLayer()
         ],
         delta_params=[],
-        caches=[]
+        caches=[],
     )
 
-    sgd = SGDTrainer(loss=MeanSquaredError(), learningRate=0.01, amountEpochs=150)
+    # train
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, amountEpochs=500)
     sgd.optimize(network=network, mnist=MNISTDataset())
+    return network
 
+
+if __name__ == '__main__':
+    with open("profile_output.txt", "w") as f:
+        profiler = cProfile.Profile()
+        profiler.enable()
+
+        main()
+
+        profiler.disable()
+        ps = pstats.Stats(profiler, stream=f).sort_stats("cumulative")
+        ps.print_stats()
+
+    """    
+    start_time = time.time()
+
+    network = main()
 
     # End the timer
     end_time = time.time()
     elapsed_time = end_time - start_time
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
-
     # --- Test Network ---
     mnist = MNISTDataset()
-    i = np.random.randint(1000, 1500)
+    i = np.random.randint(0, 1000)
     data = mnist.data[i - 1:i]
     labels = mnist.labels[i - 1:i]
 
@@ -55,5 +73,4 @@ if __name__ == '__main__':
     print("\n---------------------------")
     print("Expected Label: ", labels[0].elements)
     print("Predicted Label: ", predicted[0].elements)
-
-
+    """

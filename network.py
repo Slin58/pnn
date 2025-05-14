@@ -20,6 +20,7 @@ class Network:
 
         # Input Layer
         in_tensors = self.input_layer.forward(data)
+        self.caches.append(in_tensors)
         for layer in self.layers:
             # initialize enough out_tensors for layer
             out_tensors = []
@@ -40,11 +41,8 @@ class Network:
     def backprop(self, data):
         for i in reversed(range(len(self.layers))):
             layer = self.layers[i]
-            out_tensors = self.caches[i]
-            if i != 0:
-                in_tensors = self.caches[i - 1]  # use input if it's the first layer
-            else:
-                in_tensors = self.input_layer.forward(data)
+            out_tensors = self.caches[i+1]
+            in_tensors = self.caches[i]  # use input if it's the first layer
 
             layer.backward(out_tensors=out_tensors, in_tensors=in_tensors)
 
