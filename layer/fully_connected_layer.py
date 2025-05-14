@@ -15,40 +15,27 @@ class FullyConnectedLayer(LayerInterface):
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(out_shape.axis[0],)))
 
     def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
-        weights = np.array(self.weights.elements)
-        bias = np.array(self.bias.elements)
-
         for input_tensor, output_tensor in zip(in_tensors, out_tensors):
             input_vec = np.array(input_tensor.elements)
-            output_tensor.elements[:] = input_vec @ weights + bias
+            output_tensor.elements[:] = input_vec @ self.weights.elements + self.bias.elements
 
     def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
-        weights = np.array(self.weights.elements)
-
         for output_tensor, input_tensor in zip(out_tensors, in_tensors):
             out_deltas = np.array(output_tensor.deltas)
-            input_tensor.deltas[:] = weights @ out_deltas
+            input_tensor.deltas[:] = self.weights.elements @ out_deltas
 
     def calculate_delta_weights(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
-        input_dim = len(in_tensors[0].elements)
-        output_dim = len(out_tensors[0].deltas)
+        # Stack all inputs and deltas into 2D arrays
+        inputs = np.stack([t.elements for t in in_tensors])
+        deltas = np.stack([t.deltas for t in out_tensors])
 
-        # Initialize delta accumulators
-        weight_deltas = np.zeros((input_dim, output_dim))
-        bias_deltas = np.zeros(output_dim)
+        # weight and delta per single data instead of whole batch
+        batch_size = len(in_tensors)
+        weight_deltas = inputs.T @ deltas / batch_size
+        bias_deltas = deltas.mean(axis=0)
 
-        for input_tensor, output_tensor in zip(in_tensors, out_tensors):
-            input_vec = np.array(input_tensor.elements)
-            output_deltas = np.array(output_tensor.deltas)
-
-            # Outer product for weight deltas
-            weight_deltas += np.outer(input_vec, output_deltas)
-            bias_deltas += output_deltas
-
-        # Normalize by batch size
-        batch_size = len(out_tensors)
-        self.weights.deltas[:] = (weight_deltas / batch_size)
-        self.bias.deltas[:] = (bias_deltas / batch_size)
+        self.weights.deltas[:] = weight_deltas
+        self.bias.deltas[:] = bias_deltas
 
     def initialize_weights_bias(self, weights: Tensor, bias: Tensor):
         self.weights = weights

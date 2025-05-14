@@ -11,6 +11,10 @@ from loss.cross_entropy import CrossEntropy
 from mnist_dataset import MNISTDataset
 from loss.mean_squared_error import MeanSquaredError
 import numpy as np
+from sklearn.datasets import fetch_openml
+from sklearn.datasets import fetch_openml
+from sklearn.model_selection import train_test_split
+
 
 # Timer
 import time
@@ -37,23 +41,37 @@ def main():
     )
 
     # train
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, amountEpochs=500)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.1, amountEpochs=1000)
     sgd.optimize(network=network, mnist=MNISTDataset())
     return network
 
 
 if __name__ == '__main__':
+    # todo einfach hiermit? statt mnist_dataset und aufruf nicht in sgd sondern hier und daten an sgd trainer
+    # mnist = fetch_openml("mnist_784", version=1, as_frame=False)
+    # data_train, data_test, label_train, label_test = train_test_split(mnist.data, mnist.target, test_size=0.2, random_state=0)
+
     with open("profile_output.txt", "w") as f:
         profiler = cProfile.Profile()
         profiler.enable()
 
-        main()
+        network = main()
 
         profiler.disable()
         ps = pstats.Stats(profiler, stream=f).sort_stats("cumulative")
         ps.print_stats()
 
-    """    
+        # --- Test Network ---
+        mnist = MNISTDataset()
+        i = np.random.randint(0, 1000)
+        data = mnist.data[i - 1:i]
+        labels = mnist.labels[i - 1:i]
+
+        predicted = network.forward(data)
+        print("\n---------------------------")
+        print("Expected Label: ", labels[0].elements)
+        print("Predicted Label: ", predicted[0].elements)
+
     start_time = time.time()
 
     network = main()
@@ -73,4 +91,3 @@ if __name__ == '__main__':
     print("\n---------------------------")
     print("Expected Label: ", labels[0].elements)
     print("Predicted Label: ", predicted[0].elements)
-    """
