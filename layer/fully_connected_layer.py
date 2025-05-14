@@ -47,8 +47,8 @@ class FullyConnectedLayer(LayerInterface):
 
         # Normalize by batch size
         batch_size = len(out_tensors)
-        self.weights.deltas[:] = (weight_deltas / batch_size).tolist()
-        self.bias.deltas[:] = (bias_deltas / batch_size).tolist()
+        self.weights.deltas[:] = (weight_deltas / batch_size)
+        self.bias.deltas[:] = (bias_deltas / batch_size)
 
     def initialize_weights_bias(self, weights: Tensor, bias: Tensor):
         self.weights = weights
