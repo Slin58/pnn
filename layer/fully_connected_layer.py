@@ -2,6 +2,8 @@ from layer.layer_interface import LayerInterface
 from tensor import Tensor, Shape
 from typing import List
 import numpy as np
+import numpy.typing as npt
+import json
 
 
 class FullyConnectedLayer(LayerInterface):
@@ -11,21 +13,21 @@ class FullyConnectedLayer(LayerInterface):
 
         self.in_shape = in_shape
         self.out_shape = out_shape
-        self.weights = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(in_shape.axis[0], out_shape.axis[0])))
+        self.weights = Tensor(
+            elements=np.random.uniform(low=-0.5, high=0.5, size=(in_shape.axis[0], out_shape.axis[0])))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(out_shape.axis[0],)))
 
     def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
         for input_tensor, output_tensor in zip(in_tensors, out_tensors):
-            input_vec = np.array(input_tensor.elements)
-            output_tensor.elements[:] = input_vec @ self.weights.elements + self.bias.elements
+            # @ macht Matrixmultiplikation
+            output_tensor.elements[:] = input_tensor.elements @ self.weights.elements + self.bias.elements
 
     def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         for output_tensor, input_tensor in zip(out_tensors, in_tensors):
-            out_deltas = np.array(output_tensor.deltas)
-            input_tensor.deltas[:] = self.weights.elements @ out_deltas
+            input_tensor.deltas[:] = self.weights.elements @ output_tensor.deltas
 
     def calculate_delta_weights(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
-        # Stack all inputs and deltas into 2D arrays
+        # Join input and output tensor into 2D arrays eine Achse Batch eine elements
         inputs = np.stack([t.elements for t in in_tensors])
         deltas = np.stack([t.deltas for t in out_tensors])
 
@@ -34,6 +36,9 @@ class FullyConnectedLayer(LayerInterface):
         weight_deltas = inputs.T @ deltas / batch_size
         bias_deltas = deltas.mean(axis=0)
 
+        # [:] ändert Inhalt den Inhalt des Arrays deltas
+        # (ohne [:] würde nur die Referenz geändert werden,
+        # wenn an anderen Stellen noch eine Referenz auf das alte besteht ist das problematisch)
         self.weights.deltas[:] = weight_deltas
         self.bias.deltas[:] = bias_deltas
 
@@ -67,3 +72,34 @@ class FullyConnectedLayer(LayerInterface):
                     self.weights.deltas[j][i] = out_tensors[x].deltas[i] * in_tensors[x].elements[j]
         self.weights.deltas /= len(out_tensors)
         self.bias.deltas /= len(out_tensors)
+
+    def save_params(self, folder_path):
+        #weights = {"weights": self.weights.elements.tolist()}
+        #bias = {"bias": self.bias.elements.tolist()}
+        #data = {"data": [weights, bias]}
+
+        data = {
+            "weights": self.weights.elements.tolist(),
+            "bias": self.bias.elements.tolist()
+        }
+        with open(folder_path, "w") as file:
+            json.dump(data, file)
+
+    def load_params(self, folder_path):
+        with open(folder_path, "r") as openfile:
+            json_data = json.load(openfile)
+            self.weights = Tensor(np.array(json_data["weights"]))
+            self.bias = Tensor(np.array(json_data["bias"]))
+            print(json_data)
+
+    def to_dict(self):
+        return {
+            "type": str(type(self)),
+            "in_shape": self.in_shape.axis,
+            "out_shape": self.out_shape.axis,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        layer = cls(in_shape=Shape(axis=data["in_shape"]), out_shape=Shape(axis=data["out_shape"]))
+        return layer

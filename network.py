@@ -1,6 +1,8 @@
+import json
+
 from layer.input_layer import InputLayer
 from layer.layer_interface import LayerInterface
-from tensor import Tensor
+from tensor import Tensor, Shape
 from typing import List
 import numpy as np
 import numpy.typing as npt
@@ -8,7 +10,8 @@ from layer.fully_connected_layer import FullyConnectedLayer
 
 
 class Network:
-    def __init__(self, caches: List[List[Tensor]], input_layer: InputLayer, layers: list[LayerInterface], delta_params: List[Tensor] = [],
+    def __init__(self, caches: List[List[Tensor]], input_layer: InputLayer, layers: list[LayerInterface],
+                 delta_params: List[Tensor] = [],
                  ):
         self.input_layer = input_layer
         self.layers = layers
@@ -41,7 +44,7 @@ class Network:
     def backprop(self, data):
         for i in reversed(range(len(self.layers))):
             layer = self.layers[i]
-            out_tensors = self.caches[i+1]
+            out_tensors = self.caches[i + 1]
             in_tensors = self.caches[i]  # use input if it's the first layer
 
             layer.backward(out_tensors=out_tensors, in_tensors=in_tensors)
@@ -86,11 +89,20 @@ class Network:
     def get_deltas(self):
         return [(dw, db) for dw, db in zip(self.get_delta_weights(), self.get_delta_biases())]
 
-    def save_params(self):
-        # todo schleife durch gesamtes Netz und alle Weights speichern -> dafür save_params von Tensor nutzen
-        pass
+    def save_params(self, folder_path):
+        layer_data = [layer.to_dict() for layer in self.layers]
+        with open(folder_path, "w") as file:
+            json.dump({"layers": layer_data}, file)
 
-    def load_params(self):
-        # todo schleife durch gesamtes Netz und alle Weights an die gespeicherten Daten anpassen
-        #  -> dafür load_params von LayerInterface nutzen
-        pass
+        for i in range(len(self.layers)):
+            self.layers[i].save_params(folder_path=folder_path + "_layer" + str(i))
+
+    def load_params(self, folder_path):
+        with open(folder_path, "r") as file:
+            data = json.load(file)
+
+        self.layers = [FullyConnectedLayer.from_dict(layer_info) for layer_info in data["layers"]]
+
+        for i in range(len(self.layers)):
+            print(folder_path + "_layer" + str(i))
+            self.layers[i].load_params(folder_path=folder_path + "_layer" + str(i))

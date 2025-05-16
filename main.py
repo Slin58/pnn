@@ -1,7 +1,9 @@
+import os
+
 from layer.input_layer import InputLayer
 from network import Network
 from layer.fully_connected_layer import FullyConnectedLayer
-from tensor import Shape
+from tensor import Shape, Tensor
 from activations.relu_layer import ActivationsReLULayer
 from activations.tanh_layer import ActivationsTanhLayer
 from activations.softmax_layer import SoftmaxOutputLayer
@@ -15,7 +17,6 @@ import numpy as np
 from sklearn.datasets import fetch_openml
 from sklearn.datasets import fetch_openml
 from sklearn.model_selection import train_test_split
-
 
 # Timer
 import time
@@ -40,7 +41,7 @@ def main():
     )
 
     # train
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=1, amountEpochs=60000)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=1, amountEpochs=1000)
     sgd.optimize(network=network, mnist=MNISTDataset())
     return network
 

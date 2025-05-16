@@ -2,6 +2,7 @@ from tensor import Tensor
 import json
 from typing import List
 
+
 class LayerInterface:
     def __init__(self):
         pass
@@ -16,11 +17,17 @@ class LayerInterface:
         pass  # todo
 
     def save_params(self, folder_path):
-        data = {"test": "test1"}
-        with open(folder_path, "w") as file:
-            json.dump(data, file)
+        pass
 
     def load_params(self, folder_path):
-        with open(folder_path, "r") as openfile:
-            json_data = json.load(openfile)
-            print(json_data)
+        pass
+
+    def to_dict(self):
+        return {
+            "type": str(type(self)),
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        layer = cls()
+        return layer
