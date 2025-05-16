@@ -27,10 +27,12 @@ class SoftmaxOutputLayer(LayerInterface):
           δX[k] = J[k] @ δY[k]  für jede Sample-Zeile k
           J = diag(y) - y y^T
         """
-        y = out_tensors[0].elements.reshape(-1, 1)  # Softmax output
-        dy = out_tensors[0].deltas.reshape(-1, 1)  # Gradient from next layer
 
-        jacobian = np.diagflat(y) - np.dot(y, y.T)
-        dx = (jacobian @ dy).flatten()
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            y = out_tensor.elements.reshape(-1, 1)  # Softmax output
+            dy = out_tensor.deltas.reshape(-1, 1)  # Gradient from next layer
 
-        in_tensors[0].deltas = dx
+            jacobian = np.diagflat(y) - np.dot(y, y.T)
+            dx = (jacobian @ dy).flatten()
+
+            in_tensor.deltas = dx

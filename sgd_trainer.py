@@ -17,7 +17,7 @@ class SGDTrainer:
 
         for epoch in range(self.amountEpochs):
 
-            i = np.random.randint(len(mnist.data))
+            i = np.random.randint(low=0, high=60_000)
             data = mnist.data[i:i+1]
             labels = mnist.labels[i:i+1]
             predicted = network.forward(data)

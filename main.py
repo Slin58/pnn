@@ -3,6 +3,7 @@ from network import Network
 from layer.fully_connected_layer import FullyConnectedLayer
 from tensor import Shape
 from activations.relu_layer import ActivationsReLULayer
+from activations.tanh_layer import ActivationsTanhLayer
 from activations.softmax_layer import SoftmaxOutputLayer
 from sgd_trainer import SGDTrainer
 from mnist_dataset import MNISTDataset
@@ -27,13 +28,11 @@ def main():
     network = Network(
         input_layer=InputLayer(),
         layers=[
-            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[512, 1])),
-            ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[512, 1]), out_shape=Shape(axis=[256, 1])),
-            ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[256, 1]), out_shape=Shape(axis=[128, 1])),
-            ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[128, 1]), out_shape=Shape(axis=[10, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[200, 1])),
+            ActivationsReLULayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[200, 1]), out_shape=Shape(axis=[80, 1])),
+            ActivationsReLULayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[80, 1]), out_shape=Shape(axis=[10, 1])),
             SoftmaxOutputLayer()
         ],
         delta_params=[],
@@ -41,7 +40,7 @@ def main():
     )
 
     # train
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.1, amountEpochs=1000)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=1, amountEpochs=60000)
     sgd.optimize(network=network, mnist=MNISTDataset())
     return network
 
@@ -50,6 +49,7 @@ if __name__ == '__main__':
     # todo einfach hiermit? statt mnist_dataset und aufruf nicht in sgd sondern hier und daten an sgd trainer
     # mnist = fetch_openml("mnist_784", version=1, as_frame=False)
     # data_train, data_test, label_train, label_test = train_test_split(mnist.data, mnist.target, test_size=0.2, random_state=0)
+    start_time = time.time()
 
     with open("profile_output.txt", "w") as f:
         profiler = cProfile.Profile()
@@ -61,20 +61,38 @@ if __name__ == '__main__':
         ps = pstats.Stats(profiler, stream=f).sort_stats("cumulative")
         ps.print_stats()
 
-        # --- Test Network ---
-        mnist = MNISTDataset()
-        i = np.random.randint(0, 1000)
-        data = mnist.data[i - 1:i]
-        labels = mnist.labels[i - 1:i]
+    end_time = time.time()
+    elapsed_time = end_time - start_time
+    print(f"Elapsed time: {elapsed_time:.2f} seconds")
+
+
+    mnist_test = MNISTDataset()     # Calls it twice, should be solved better :(
+    correctly_predicted = 0
+    total_number = 0
+
+    for i in range(60_000, 70_000):
+        data = mnist_test.data[i:i + 1]
+        labels = mnist_test.labels[i:i + 1]
 
         predicted = network.forward(data)
-        print("\n---------------------------")
-        print("Expected Label: ", labels[0].elements)
-        print("Predicted Label: ", predicted[0].elements)
 
+        predicted_label = np.argmax(predicted[0].elements)
+        true_label = np.argmax(labels[0].elements)
+
+        if predicted_label == true_label:
+            correctly_predicted += 1
+        total_number += 1
+
+    accuracy = correctly_predicted / total_number * 100
+    print("------------------- Test Model ------------------------")
+    print(f"Correctly Predicted: {correctly_predicted}")
+    print(f"Total Number: {total_number}")
+    print(f"Accuracy: {accuracy:.2f}%")
+
+    """
     start_time = time.time()
 
-    network = main()
+    #network = main()
 
     # End the timer
     end_time = time.time()
@@ -91,3 +109,4 @@ if __name__ == '__main__':
     print("\n---------------------------")
     print("Expected Label: ", labels[0].elements)
     print("Predicted Label: ", predicted[0].elements)
+    """
