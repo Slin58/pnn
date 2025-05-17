@@ -73,20 +73,16 @@ class FullyConnectedLayer(LayerInterface):
         self.weights.deltas /= len(out_tensors)
         self.bias.deltas /= len(out_tensors)
 
-    def save_params(self, folder_path):
-        #weights = {"weights": self.weights.elements.tolist()}
-        #bias = {"bias": self.bias.elements.tolist()}
-        #data = {"data": [weights, bias]}
-
+    def save_params(self, path):
         data = {
             "weights": self.weights.elements.tolist(),
             "bias": self.bias.elements.tolist()
         }
-        with open(folder_path, "w") as file:
+        with open(path, "w") as file:
             json.dump(data, file)
 
-    def load_params(self, folder_path):
-        with open(folder_path, "r") as openfile:
+    def load_params(self, path):
+        with open(path, "r") as openfile:
             json_data = json.load(openfile)
             self.weights = Tensor(np.array(json_data["weights"]))
             self.bias = Tensor(np.array(json_data["bias"]))

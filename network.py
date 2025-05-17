@@ -1,5 +1,10 @@
 import json
+import os
 
+from activations.relu_layer import ActivationsReLULayer
+from activations.sigmoid_layer import ActivationsSigmoidLayer
+from activations.softmax_layer import SoftmaxOutputLayer
+from activations.tanh_layer import ActivationsTanhLayer
 from layer.input_layer import InputLayer
 from layer.layer_interface import LayerInterface
 from tensor import Tensor, Shape
@@ -89,20 +94,40 @@ class Network:
     def get_deltas(self):
         return [(dw, db) for dw, db in zip(self.get_delta_weights(), self.get_delta_biases())]
 
-    def save_params(self, folder_path):
+    def save_params(self, folder_path, name):
+        os.makedirs(folder_path, exist_ok=True)
+        path = os.path.join(folder_path, name)
         layer_data = [layer.to_dict() for layer in self.layers]
-        with open(folder_path, "w") as file:
+        with open(path, "w") as file:
             json.dump({"layers": layer_data}, file)
 
         for i in range(len(self.layers)):
-            self.layers[i].save_params(folder_path=folder_path + "_layer" + str(i))
+            self.layers[i].save_params(path=path + "_layer" + str(i))
 
-    def load_params(self, folder_path):
-        with open(folder_path, "r") as file:
+    def load_params(self, folder_path, name):
+        path = os.path.join(folder_path, name)
+
+        with open(path, "r") as file:
             data = json.load(file)
 
-        self.layers = [FullyConnectedLayer.from_dict(layer_info) for layer_info in data["layers"]]
+        layers = data['layers']
+        self.layers = []
+        for layer in layers:
+            match layer['type']:
+                case "<class 'layer.fully_connected_layer.FullyConnectedLayer'>":
+                    self.layers.append(FullyConnectedLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape'])))
+                case "<class 'activations.relu_layer.ActivationsReLULayer'>":
+                    self.layers.append(ActivationsReLULayer())
+                case "<class 'activations.sigmoid_layer.ActivationsSigmoidLayer'>":
+                    self.layers.append(ActivationsSigmoidLayer())
+                case "<class 'activations.softmax_layer.SoftmaxOutputLayer'>":
+                    self.layers.append(SoftmaxOutputLayer())
+                case "<class 'activations.tanh_layer.ActivationsTanhLayer'>":
+                    self.layers.append(ActivationsTanhLayer())
+                case _:
+                    print(layer['type'])
+                    raise Exception("Unknown layer type")
 
         for i in range(len(self.layers)):
-            print(folder_path + "_layer" + str(i))
-            self.layers[i].load_params(folder_path=folder_path + "_layer" + str(i))
+            if isinstance(self.layers[i], FullyConnectedLayer):
+                self.layers[i].load_params(path=path + "_layer" + str(i))

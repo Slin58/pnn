@@ -90,6 +90,8 @@ if __name__ == '__main__':
     print(f"Total Number: {total_number}")
     print(f"Accuracy: {accuracy:.2f}%")
 
+    network.save_params(folder_path="networks_saved", name="test2")
+    network.load_params(folder_path="networks_saved", name="test2")
     """
     start_time = time.time()
 
