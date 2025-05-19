@@ -17,18 +17,20 @@ class SGDTrainer:
 
     def optimize(self, network, data: list[Tensor], labels: list[Tensor], singleBatches: bool):
 
+        indices = np.random.choice(len(data), size=self.batchSize, replace=False)
+        batch_data = [data[i] for i in indices]
+        batch_labels = [labels[i] for i in indices]
+
         for epoch in range(self.amountEpochs):
             if singleBatches:
-                for i in range(self.batchSize):
-                    batch_data = data[i:]
-                    batch_labels = labels[i:]
-                    predicted = network.forward(batch_data)
+                print(f"Epoch: {str(epoch + 1)}", end="")
+                for batch_data, batch_labels in zip(data, labels):
+                    predicted = network.forward([batch_data])
                     # print("Expected Label: ", batch_labels[0].elements)
                     # print("Predicted Label: ", predicted[0].elements)
-                    forward = self.loss.forward(predictions=predicted, labels=batch_labels)
-                    print("Epoch: " + str(epoch + 1) + " Loss: ", forward)
-                    loss = self.loss.backward(predictions=predicted, labels=batch_labels)
-                    # print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
+                    forward = self.loss.forward(predictions=predicted, labels=[batch_labels])
+                    print(" Loss: ", forward)
+                    self.loss.backward(predictions=predicted, labels=[batch_labels])
 
                     network.backprop()
 
@@ -39,22 +41,12 @@ class SGDTrainer:
 
             else:
 
-                if self.batchSize < len(data):
-                    indices = np.random.choice(len(data), size=self.batchSize, replace=False)
-                    batch_data = [data[i] for i in indices]
-                    batch_labels = [labels[i] for i in indices]
-                else:
-                    batch_data = data
-                    batch_labels = labels
-
                 predicted = network.forward(batch_data)
                 #print("Expected Label: ", batch_labels[0].elements)
                 #print("Predicted Label: ", predicted[0].elements)
                 forward = self.loss.forward(predictions=predicted, labels=batch_labels)
                 print("Epoch: " + str(epoch+1) + " Loss: ", forward)
-                loss = self.loss.backward(predictions=predicted, labels=batch_labels)
-                # print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
-
+                self.loss.backward(predictions=predicted, labels=batch_labels)
                 network.backprop()
 
                 for layer in network.layers:

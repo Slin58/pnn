@@ -1,10 +1,7 @@
-import os
-
 from layer.layer_interface import LayerInterface
 from tensor import Tensor, Shape
 from typing import List
 import numpy as np
-import numpy.typing as npt
 import json
 
 

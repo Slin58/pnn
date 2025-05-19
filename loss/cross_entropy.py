@@ -24,7 +24,7 @@ class CrossEntropy(LossInterface):
             total_loss -= np.sum(t * np.log(x))
         return total_loss
 
-    def backward(self, predictions: List[Tensor], labels: List[Tensor]) -> List[Tensor]:
+    def backward(self, predictions: List[Tensor], labels: List[Tensor]):
         """
         Compute the gradient of the loss w.r.t. the predictions:
             ∂L/∂x_{i,j} = - t_{i,j} / x_{i,j}
@@ -36,4 +36,3 @@ class CrossEntropy(LossInterface):
             t = label_tensor.elements
             grad = - t / x
             pred_tensor.deltas = grad
-        return predictions

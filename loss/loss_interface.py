@@ -10,5 +10,5 @@ class LossInterface():
     def forward(self, predictions: List[Tensor], labels: List[Tensor]) -> float:
         pass
 
-    def backward(self, predictions: List[Tensor], labels: List[Tensor]) -> List[Tensor]:
+    def backward(self, predictions: List[Tensor], labels: List[Tensor]):
         pass

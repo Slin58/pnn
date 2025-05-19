@@ -1,29 +1,27 @@
-from typing import List, Tuple
 import numpy as np
 from sklearn.datasets import fetch_openml
+from sklearn.model_selection import train_test_split
 from tensor import Tensor
-import numpy.typing as npt
+
 
 class MNISTDataset:
-    """
-    Lädt und speichert MNIST-Daten.
-    """
-    def __init__(self):
-        self.data, self.labels = self._fetch_data()
-        self.num_samples = len(self.data)
 
-    def _fetch_data(self) -> Tuple[List[npt.NDArray], List[Tensor]]:
-        # MNIST: 70 000 Samples
+    def load_mnist_data(self):
+
+        # MNist is called once :)
         mnist = fetch_openml("mnist_784", version=1, as_frame=False)
+        data_train, data_test, labels_train, labels_test = train_test_split(mnist.data, mnist.target, test_size=0.2,
+                                                                            random_state=0)
         target = mnist.target.astype(int)
-        # One-hot Encoding
-        y = np.zeros((target.size, 10), dtype=np.float32)
-        y[np.arange(target.size), target] = 1
-        data = [x for x in mnist.data]
-        labels = [y_vec for y_vec in y]
 
-        # Label np.array zu Liste von Tensor
-        labels = [Tensor(a) for a in labels]
+        labels_array_train = np.zeros((target.size, 10), dtype=np.float32)
+        for label_array_train, label_train in zip(labels_array_train, labels_train):
+            label_array_train[int(label_train)] = 1
+        labels_array_train = [Tensor(a) for a in labels_array_train]
 
-        return data, labels
+        labels_array_test = np.zeros((target.size, 10), dtype=np.float32)
+        for label_array_test, label_test in zip(labels_array_test, labels_test):
+            label_array_test[int(label_test)] = 1
+        labels_array_test = [Tensor(a) for a in labels_array_test]
 
+        return labels_array_train, labels_array_test, data_train, data_test

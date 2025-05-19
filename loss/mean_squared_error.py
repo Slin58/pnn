@@ -27,7 +27,7 @@ class MeanSquaredError(LossInterface):
         # return the mean over all elements
         return total_loss / total_elements
 
-    def backward(self, predictions: List[Tensor], labels: List[Tensor]) -> List[Tensor]:
+    def backward(self, predictions: List[Tensor], labels: List[Tensor]):
         """
         Compute the gradient of MSE w.r.t. each prediction:
             ∂L/∂x_{i,j} = (2 / N) * (x_{i,j} - t_{i,j})
@@ -41,5 +41,3 @@ class MeanSquaredError(LossInterface):
             t = label_tensor.elements
             grad = (2.0 / total_elements) * (x - t)
             pred_tensor.deltas = grad
-
-        return predictions

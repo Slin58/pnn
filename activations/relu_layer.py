@@ -11,12 +11,11 @@ class ActivationsReLULayer(LayerInterface):
         self.input = None
         self.output = None
 
-    def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]) -> list[Tensor]:
+    def forward(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
 
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             # ReLU anwenden: ReLu(x) = max(0, x) -> neg. Werte werden zu 0
             out_tensor.elements = np.maximum(0, in_tensor.elements)
-        return out_tensors
 
     def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
 
@@ -29,4 +28,3 @@ class ActivationsReLULayer(LayerInterface):
             delta_x = delta_y * relu_grad
             # ins in_tensors schreiben
             in_tensor.deltas = delta_x
-        return in_tensors
