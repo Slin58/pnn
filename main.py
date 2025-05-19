@@ -25,7 +25,7 @@ import cProfile
 import pstats
 
 
-def main():
+def train(data_train, labels_array_train):
     network = Network(
         input_layer=InputLayer(),
         layers=[
@@ -41,22 +41,34 @@ def main():
     )
 
     # train
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=1, amountEpochs=1000)
-    sgd.optimize(network=network, mnist=MNISTDataset())
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.05, batchSize=10, amountEpochs=10) #0.05 400 100 -> 8 sek über 80 %
+    sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
 
 if __name__ == '__main__':
     # todo einfach hiermit? statt mnist_dataset und aufruf nicht in sgd sondern hier und daten an sgd trainer
-    # mnist = fetch_openml("mnist_784", version=1, as_frame=False)
-    # data_train, data_test, label_train, label_test = train_test_split(mnist.data, mnist.target, test_size=0.2, random_state=0)
+    mnist = fetch_openml("mnist_784", version=1, as_frame=False)
+    data_train, data_test, labels_train, labels_test = train_test_split(mnist.data, mnist.target, test_size=0.2, random_state=0)
+    target = mnist.target.astype(int)
+
+    labels_array_train = np.zeros((target.size, 10), dtype=np.float32)
+    for label_array_train, label_train in zip(labels_array_train, labels_train):
+        label_array_train[int(label_train)] = 1
+    labels_array_train = [Tensor(a) for a in labels_array_train]
+
+    labels_array_test = np.zeros((target.size, 10), dtype=np.float32)
+    for label_array_test, label_test in zip(labels_array_test, labels_test):
+        label_array_test[int(label_test)] = 1
+    labels_array_test = [Tensor(a) for a in labels_array_test]
+
     start_time = time.time()
 
     with open("profile_output.txt", "w") as f:
         profiler = cProfile.Profile()
         profiler.enable()
 
-        network = main()
+        network = train(data_train, labels_array_train)
 
         profiler.disable()
         ps = pstats.Stats(profiler, stream=f).sort_stats("cumulative")
@@ -67,18 +79,17 @@ if __name__ == '__main__':
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
 
-    mnist_test = MNISTDataset()     # Calls it twice, should be solved better :(
+    #mnist_test = MNISTDataset()     # Calls it twice, should be solved better :(
     correctly_predicted = 0
     total_number = 0
 
-    for i in range(60_000, 70_000):
-        data = mnist_test.data[i:i + 1]
-        labels = mnist_test.labels[i:i + 1]
+    for data, label in zip(data_test, labels_array_test):
+        #data = mnist_test.data[i:i + 1]
+        #labels = mnist_test.labels[i:i + 1]
 
-        predicted = network.forward(data)
-
+        predicted = network.forward([data])
         predicted_label = np.argmax(predicted[0].elements)
-        true_label = np.argmax(labels[0].elements)
+        true_label = np.argmax(label.elements)
 
         if predicted_label == true_label:
             correctly_predicted += 1
@@ -92,24 +103,3 @@ if __name__ == '__main__':
 
     network.save_params(folder_path="networks_saved", name="test2")
     network.load_params(folder_path="networks_saved", name="test2")
-    """
-    start_time = time.time()
-
-    #network = main()
-
-    # End the timer
-    end_time = time.time()
-    elapsed_time = end_time - start_time
-    print(f"Elapsed time: {elapsed_time:.2f} seconds")
-
-    # --- Test Network ---
-    mnist = MNISTDataset()
-    i = np.random.randint(0, 1000)
-    data = mnist.data[i - 1:i]
-    labels = mnist.labels[i - 1:i]
-
-    predicted = network.forward(data)
-    print("\n---------------------------")
-    print("Expected Label: ", labels[0].elements)
-    print("Predicted Label: ", predicted[0].elements)
-    """

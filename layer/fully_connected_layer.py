@@ -1,3 +1,5 @@
+import os
+
 from layer.layer_interface import LayerInterface
 from tensor import Tensor, Shape
 from typing import List
@@ -46,6 +48,41 @@ class FullyConnectedLayer(LayerInterface):
         self.weights = weights
         self.bias = bias
 
+    def calculate_delta_weights_old(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
+        for x in range(len(out_tensors)):
+            for i in range(out_tensors[x].shape.axis[0]):
+                self.bias.deltas[i] += out_tensors[x].deltas[i]
+                for j in range(in_tensors[x].shape.axis[0]):
+                    self.weights.deltas[j][i] = out_tensors[x].deltas[i] * in_tensors[x].elements[j]
+        self.weights.deltas /= len(out_tensors)
+        self.bias.deltas /= len(out_tensors)
+
+    def save_params(self, path):
+        data = {
+            "weights": self.weights.elements.tolist(),
+            "bias": self.bias.elements.tolist()
+        }
+        with open(path+".json", "w") as file:
+            json.dump(data, file)
+
+    def load_params(self, path):
+        with open(path, "r") as openfile:
+            json_data = json.load(openfile)
+            self.weights = Tensor(np.array(json_data["weights"]))
+            self.bias = Tensor(np.array(json_data["bias"]))
+
+    def to_dict(self):
+        return {
+            "type": str(type(self)),
+            "in_shape": self.in_shape.axis,
+            "out_shape": self.out_shape.axis,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        layer = cls(in_shape=Shape(axis=data["in_shape"]), out_shape=Shape(axis=data["out_shape"]))
+        return layer
+
     def forward_old(self, in_tensors: List[Tensor], out_tensors: List[Tensor]):
         for x in range(len(in_tensors)):
             for i in range(out_tensors[x].shape.axis[0]):
@@ -63,39 +100,3 @@ class FullyConnectedLayer(LayerInterface):
                     delta_sum += out_tensors[x].deltas[j] * self.weights.elements[i][j]
 
                 in_tensors[x].deltas[i] = delta_sum
-
-    def calculate_delta_weights_old(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
-        for x in range(len(out_tensors)):
-            for i in range(out_tensors[x].shape.axis[0]):
-                self.bias.deltas[i] += out_tensors[x].deltas[i]
-                for j in range(in_tensors[x].shape.axis[0]):
-                    self.weights.deltas[j][i] = out_tensors[x].deltas[i] * in_tensors[x].elements[j]
-        self.weights.deltas /= len(out_tensors)
-        self.bias.deltas /= len(out_tensors)
-
-    def save_params(self, path):
-        data = {
-            "weights": self.weights.elements.tolist(),
-            "bias": self.bias.elements.tolist()
-        }
-        with open(path, "w") as file:
-            json.dump(data, file)
-
-    def load_params(self, path):
-        with open(path, "r") as openfile:
-            json_data = json.load(openfile)
-            self.weights = Tensor(np.array(json_data["weights"]))
-            self.bias = Tensor(np.array(json_data["bias"]))
-            print(json_data)
-
-    def to_dict(self):
-        return {
-            "type": str(type(self)),
-            "in_shape": self.in_shape.axis,
-            "out_shape": self.out_shape.axis,
-        }
-
-    @classmethod
-    def from_dict(cls, data):
-        layer = cls(in_shape=Shape(axis=data["in_shape"]), out_shape=Shape(axis=data["out_shape"]))
-        return layer

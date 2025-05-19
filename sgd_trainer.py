@@ -2,6 +2,8 @@ from layer.fully_connected_layer import FullyConnectedLayer
 from loss.loss_interface import LossInterface
 import numpy as np
 
+from tensor import Tensor
+
 
 class SGDTrainer:
 
@@ -13,24 +15,49 @@ class SGDTrainer:
         self.amountEpochs = amountEpochs
         self.shuffle = shuffle
 
-    def optimize(self, network, mnist):  # todo nur batchSize an Daten aus mnist, shuffle
+    def optimize(self, network, data: list[Tensor], labels: list[Tensor], singleBatches: bool):
 
         for epoch in range(self.amountEpochs):
+            if singleBatches:
+                for i in range(self.batchSize):
+                    batch_data = data[i:]
+                    batch_labels = labels[i:]
+                    predicted = network.forward(batch_data)
+                    # print("Expected Label: ", batch_labels[0].elements)
+                    # print("Predicted Label: ", predicted[0].elements)
+                    forward = self.loss.forward(predictions=predicted, labels=batch_labels)
+                    print("Epoch: " + str(epoch + 1) + " Loss: ", forward)
+                    loss = self.loss.backward(predictions=predicted, labels=batch_labels)
+                    # print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
 
-            i = np.random.randint(low=0, high=60_000)
-            data = mnist.data[i:i+1]
-            labels = mnist.labels[i:i+1]
-            predicted = network.forward(data)
-            # print("Expected Label: ", labels[0].elements)
-            # print("Predicted Label: ", predicted[0].elements)
-            forward = self.loss.forward(predictions=predicted, labels=labels)
-            print("Loss: ", forward)
-            loss = self.loss.backward(predictions=predicted, labels=labels)
-            # print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
+                    network.backprop()
 
-            network.backprop(data=mnist.data)
+                    for layer in network.layers:
+                        if isinstance(layer, FullyConnectedLayer):
+                            layer.weights.elements -= self.learningRate * layer.weights.deltas
+                            layer.bias.elements -= self.learningRate * layer.bias.deltas
 
-            for layer in network.layers:
-                if isinstance(layer, FullyConnectedLayer):
-                    layer.weights.elements -= self.learningRate * layer.weights.deltas
-                    layer.bias.elements -= self.learningRate * layer.bias.deltas
+            else:
+
+                if self.batchSize < len(data):
+                    indices = np.random.choice(len(data), size=self.batchSize, replace=False)
+                    batch_data = [data[i] for i in indices]
+                    batch_labels = [labels[i] for i in indices]
+                else:
+                    batch_data = data
+                    batch_labels = labels
+
+                predicted = network.forward(batch_data)
+                #print("Expected Label: ", batch_labels[0].elements)
+                #print("Predicted Label: ", predicted[0].elements)
+                forward = self.loss.forward(predictions=predicted, labels=batch_labels)
+                print("Epoch: " + str(epoch+1) + " Loss: ", forward)
+                loss = self.loss.backward(predictions=predicted, labels=batch_labels)
+                # print("Loss einzeln:", loss[0].elements, "\nLoss deltas: ", loss[0].deltas)
+
+                network.backprop()
+
+                for layer in network.layers:
+                    if isinstance(layer, FullyConnectedLayer):
+                        layer.weights.elements -= self.learningRate * layer.weights.deltas
+                        layer.bias.elements -= self.learningRate * layer.bias.deltas

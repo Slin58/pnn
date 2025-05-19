@@ -17,9 +17,9 @@ class SoftmaxOutputLayer(LayerInterface):
         """
 
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            clipped_elements = np.maximum(in_tensor.elements, 0)
-            summe_in_tensor = np.sum(np.exp(clipped_elements))
-            out_tensor.elements = np.exp(clipped_elements) / summe_in_tensor
+            shifted_elements = in_tensor.elements - np.max(in_tensor.elements)
+            exp_elements = np.exp(shifted_elements)
+            out_tensor.elements = exp_elements / np.sum(exp_elements)
 
     def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
         """

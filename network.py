@@ -46,7 +46,7 @@ class Network:
         # gibt die out_tensoren des letzten Layers zurück
         return out_tensors
 
-    def backprop(self, data):
+    def backprop(self):
         for i in reversed(range(len(self.layers))):
             layer = self.layers[i]
             out_tensors = self.caches[i + 1]
@@ -57,46 +57,9 @@ class Network:
             if isinstance(layer, FullyConnectedLayer):
                 layer.calculate_delta_weights(out_tensors, in_tensors)
 
-    def get_fc_layers(self) -> List[FullyConnectedLayer]:
-        fc_layers = []
-        for layer in self.layers:
-            if isinstance(layer, FullyConnectedLayer):
-                fc_layers.append(layer)
-        return fc_layers
-
-    """
-    def initialize_params_random(self):
-        for layer in self.layers:
-            if isinstance(layer, FullyConnectedLayer):
-                shape = layer.weight_matrix.shape
-                layer.weight_matrix = Tensor(elements=np.random.rand(shape.axis[0],shape.axis[1]) - 0.5)
-
-                shape = layer.bias_matrix.shape
-                layer.bias_matrix = Tensor(elements=np.random.rand(shape.axis[0]) - 0.5)
-
-    """
-
-    def get_weights(self) -> List[npt.NDArray]:
-        return [layer.weights.elements for layer in self.get_fc_layers()]
-
-    def get_biases(self):
-        return [layer.bias.elements for layer in self.get_fc_layers()]
-
-    def get_params(self):
-        return [(w, b) for w, b in zip(self.get_weights(), self.get_biases())]
-
-    def get_delta_weights(self):
-        return [layer.weights.deltas for layer in self.get_fc_layers()]
-
-    def get_delta_biases(self):
-        return [layer.bias.deltas for layer in self.get_fc_layers()]
-
-    def get_deltas(self):
-        return [(dw, db) for dw, db in zip(self.get_delta_weights(), self.get_delta_biases())]
-
     def save_params(self, folder_path, name):
         os.makedirs(folder_path, exist_ok=True)
-        path = os.path.join(folder_path, name)
+        path = os.path.join(folder_path, name+".json")
         layer_data = [layer.to_dict() for layer in self.layers]
         with open(path, "w") as file:
             json.dump({"layers": layer_data}, file)
