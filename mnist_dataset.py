@@ -10,7 +10,7 @@ class MNISTDataset:
 
         # MNist is called once :)
         mnist = fetch_openml("mnist_784", version=1, as_frame=False)
-        data_train, data_test, labels_train, labels_test = train_test_split(mnist.data, mnist.target, test_size=0.2,
+        data_train, data_test, labels_train, labels_test = train_test_split(mnist.data, mnist.target, test_size=10_000,
                                                                             random_state=0)
         target = mnist.target.astype(int)
 
