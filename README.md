@@ -32,6 +32,6 @@ Folgende Schritte werden dabei automatisch durchgeführt:
 ### 3. Modell speichern & laden
 Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten Sie stattdessen ein bereits gespeichertes Modell erneut laden, können Sie dazu in main.py die folgende Zeile aktivieren:
 
-**network.load_params(folder_path="networks_saved", name="test2")**
+**network.load_params(folder_path="networks_saved", name="bestmodel")**
 
 ## Ergebnisse
