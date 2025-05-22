@@ -1,3 +1,4 @@
+import time
 from layer.fully_connected_layer import FullyConnectedLayer
 from loss.loss_interface import LossInterface
 import numpy as np
@@ -22,14 +23,19 @@ class SGDTrainer:
         batch_labels = [labels[i] for i in indices]
 
         for epoch in range(self.amountEpochs):
+
+            start_time = time.time()
+
+            sum_loss = 0
+
             if singleBatches:
-                print(f"Epoch: {str(epoch + 1)}", end="")
                 for batch_data, batch_labels in zip(data, labels):
                     predicted = network.forward([batch_data])
                     # print("Expected Label: ", batch_labels[0].elements)
                     # print("Predicted Label: ", predicted[0].elements)
                     forward = self.loss.forward(predictions=predicted, labels=[batch_labels])
-                    print(" Loss: ", forward)
+                    sum_loss += forward
+                    #print(" Loss: ", forward)
                     self.loss.backward(predictions=predicted, labels=[batch_labels])
 
                     network.backprop()
@@ -38,6 +44,9 @@ class SGDTrainer:
                         if isinstance(layer, FullyConnectedLayer):
                             layer.weights.elements -= self.learningRate * layer.weights.deltas
                             layer.bias.elements -= self.learningRate * layer.bias.deltas
+
+                end_time = time.time()
+                print(f"Epoch: {(str(epoch + 1))}   Loss: {sum_loss / len(data)}    Elapsed time: {(end_time - start_time):.2f} seconds")
 
             else:
 
