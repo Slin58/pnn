@@ -59,9 +59,9 @@ class Network:
 
     def save_params(self, folder_path, name):
         os.makedirs(folder_path, exist_ok=True)
-        path = os.path.join(folder_path, name+".json")
+        path = os.path.join(folder_path, name)
         layer_data = [layer.to_dict() for layer in self.layers]
-        with open(path, "w") as file:
+        with open(path + ".json", "w") as file:
             json.dump({"layers": layer_data}, file)
 
         for i in range(len(self.layers)):
@@ -70,7 +70,7 @@ class Network:
     def load_params(self, folder_path, name):
         path = os.path.join(folder_path, name)
 
-        with open(path, "r") as file:
+        with open(path + ".json", "r") as file:
             data = json.load(file)
 
         layers = data['layers']
@@ -93,4 +93,4 @@ class Network:
 
         for i in range(len(self.layers)):
             if isinstance(self.layers[i], FullyConnectedLayer):
-                self.layers[i].load_params(path=path + "_layer" + str(i))
+                self.layers[i].load_params(path=path + "_layer" + str(i) + ".json")
