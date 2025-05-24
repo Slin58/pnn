@@ -26,7 +26,7 @@ Folgende Schritte werden dabei automatisch durchgeführt:
 
 * Test des Modells auf den Testdaten
 
-* Speichern der trainierten Modellparameter im Ordner networks_saved unter dem Namen test2
+* Speichern der trainierten Modellparameter im Ordner networks_saved
 
 
 ### 3. Modell speichern & laden
