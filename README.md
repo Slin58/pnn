@@ -35,3 +35,83 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
 **network.load_params(folder_path="networks_saved", name="bestmodel")**
 
 ## Ergebnisse
+
+### Best Model:
+* **Archtitektur 1**
+
+   | **Epoch** | **Loss** | **Elapsed Time (s)** |
+   |-----------|----------|----------------------|
+   | 1         | 0.2545   | 36.17                |
+   | 2         | 0.1100   | 36.22                |
+   | 3         | 0.0700   | 36.02                |
+   | 4         | 0.0465   | 36.50                |
+   | 5         | 0.0323   | 35.99                |
+   | 6         | 0.0221   | 35.93                |
+   | 7         | 0.0162   | 35.85                |
+   | 8         | 0.0123   | 36.10                |
+   | 9         | 0.0083   | 62.59                |
+   | 10        | 0.0067   | 33.19                |
+
+
+### Architektur 1:
+ * **Layers:** Input (784) --> Fully Connected (200) --> Sigmoid --> Fully Connected (80) --> Sigmoid --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.05
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0067
+   * Trainings-Zeit: 384.58 Sekunden
+ *  **Test Genauigkeit:** 97.53%
+
+### Architektur 2:
+ * **Layers:** Input (784) --> Fully Connected (200) --> ReLu --> Fully Connected (80) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.001
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.067
+   * Trainings-Zeit: 367,50 Sekunden
+ *  **Test Genauigkeit:** 95,46%
+
+### Architektur 3:
+ * **Layers:** Input (784) --> Fully Connected (512) --> Sigmoid --> Fully Connected (256) --> Sigmoid --> Fully Connceted (128) --> Sigmoid --> Fully Connected (80) --> Sigmoid --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.001
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.136
+   * Trainings-Zeit: 1401,63 Sekunden
+ *  **Test Genauigkeit:** 95,07%
+
+### Architektur 4:
+ * **Layers:** Input (784) --> Fully Connected (512) --> Sigmoid --> Fully Connected (256) --> ReLU --> Fully Connceted (128) --> Sigmoid --> Fully Connected (80) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.001
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0673
+   * Trainings-Zeit: 1362.74 Sekunden
+ *  **Test Genauigkeit:** 94,68%
+
+### Architektur 5:
+ * **Layers:** Input (784) --> Fully Connected (80) --> Sigmoid -->  Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.001
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.225
+   * Trainings-Zeit: 117.33 Sekunden
+ *  **Test Genauigkeit:** 92.61%
+
+### Architektur 6:
+ * **Layers:** Input (784) --> Fully Connected (80) --> Sigmoid -->  Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.05
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.015
+   * Trainings-Zeit: 115.00 Sekunden
+ *  **Test Genauigkeit:** 96.81%
+
+### Architektur 7:
+ * **Layers:** Input (784) --> Fully Connected (80) --> ReLu -->  Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.001
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.132
+   * Trainings-Zeit: 113.13 Sekunden
+ *  **Test Genauigkeit:** 95.16%
