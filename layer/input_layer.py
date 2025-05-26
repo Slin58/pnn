@@ -10,3 +10,4 @@ class InputLayer[T](LayerInterface):
         highest_value = 255
         data_tensor_list = [Tensor(elements/highest_value) for elements in data]
         return data_tensor_list
+

@@ -45,15 +45,6 @@ class FullyConnectedLayer(LayerInterface):
         self.weights = weights
         self.bias = bias
 
-    def calculate_delta_weights_old(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
-        for x in range(len(out_tensors)):
-            for i in range(out_tensors[x].shape.axis[0]):
-                self.bias.deltas[i] += out_tensors[x].deltas[i]
-                for j in range(in_tensors[x].shape.axis[0]):
-                    self.weights.deltas[j][i] = out_tensors[x].deltas[i] * in_tensors[x].elements[j]
-        self.weights.deltas /= len(out_tensors)
-        self.bias.deltas /= len(out_tensors)
-
     def save_params(self, path):
         data = {
             "weights": self.weights.elements.tolist(),
@@ -97,3 +88,12 @@ class FullyConnectedLayer(LayerInterface):
                     delta_sum += out_tensors[x].deltas[j] * self.weights.elements[i][j]
 
                 in_tensors[x].deltas[i] = delta_sum
+
+    def calculate_delta_weights_old(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):
+        for x in range(len(out_tensors)):
+            for i in range(out_tensors[x].shape.axis[0]):
+                self.bias.deltas[i] += out_tensors[x].deltas[i]
+                for j in range(in_tensors[x].shape.axis[0]):
+                    self.weights.deltas[j][i] = out_tensors[x].deltas[i] * in_tensors[x].elements[j]
+        self.weights.deltas /= len(out_tensors)
+        self.bias.deltas /= len(out_tensors)

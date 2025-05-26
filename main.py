@@ -5,7 +5,6 @@ from tensor import Shape
 from activations.softmax_layer import SoftmaxOutputLayer
 from sgd_trainer import SGDTrainer
 from activations.sigmoid_layer import ActivationsSigmoidLayer
-from activations.relu_layer import ActivationsReLULayer
 from loss.cross_entropy import CrossEntropy
 from mnist_dataset import MNISTDataset
 from test_model import TestModel
@@ -32,7 +31,7 @@ def train(data_train, labels_array_train):
 
     # train
     sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.05, batchSize=60_000,
-                     amountEpochs=10)  #0.05 400 100 -> 8 sek über 80 %
+                     amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
@@ -52,4 +51,4 @@ if __name__ == '__main__':
     test_model = TestModel()
     test_model.test_model(network=network, data_test=data_test, labels_array_test=labels_array_test)
 
-    network.save_params(folder_path="networks_saved", name="Bestmodel2")
+    # network.save_params(folder_path="networks_saved", name="Bestmodel2")

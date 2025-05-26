@@ -29,14 +29,14 @@ class SGDTrainer:
             sum_loss = 0
 
             if singleBatches:
-                for batch_data, batch_labels in zip(data, labels):
-                    predicted = network.forward([batch_data])
+                for batch_data_single, batch_labels_single in zip(batch_data, batch_labels):
+                    predicted = network.forward([batch_data_single])
                     # print("Expected Label: ", batch_labels[0].elements)
                     # print("Predicted Label: ", predicted[0].elements)
-                    forward = self.loss.forward(predictions=predicted, labels=[batch_labels])
+                    forward = self.loss.forward(predictions=predicted, labels=[batch_labels_single])
                     sum_loss += forward
                     #print(" Loss: ", forward)
-                    self.loss.backward(predictions=predicted, labels=[batch_labels])
+                    self.loss.backward(predictions=predicted, labels=[batch_labels_single])
 
                     network.backprop()
 
