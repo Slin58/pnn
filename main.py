@@ -17,11 +17,11 @@ def train(data_train, labels_array_train):
     network = Network(
         input_layer=InputLayer(),
         layers=[
-            FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[200, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[784, ]), out_shape=Shape(axis=[200, ])),
             ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[200, 1]), out_shape=Shape(axis=[80, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[200, ]), out_shape=Shape(axis=[80, ])),
             ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[80, 1]), out_shape=Shape(axis=[10, 1])),
+            FullyConnectedLayer(in_shape=Shape(axis=[80, ]), out_shape=Shape(axis=[10, ])),
             SoftmaxOutputLayer()
         ],
         delta_params=[],

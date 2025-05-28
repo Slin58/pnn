@@ -15,7 +15,7 @@ from layer.fully_connected_layer import FullyConnectedLayer
 
 
 class Network:
-    def __init__(self, caches: List[List[Tensor]], input_layer: InputLayer, layers: list[LayerInterface],
+    def __init__(self, caches: List[List[Tensor]], input_layer: LayerInterface, layers: list[LayerInterface],
                  delta_params: List[Tensor] = [],
                  ):
         self.input_layer = input_layer
@@ -32,9 +32,9 @@ class Network:
         for layer in self.layers:
             # initialize enough out_tensors for layer
             out_tensors = []
-            for _ in in_tensors:
+            for _ in in_tensors:    # todo für conv2D, MaxPool anpassen:
                 if hasattr(layer, 'out_shape'):
-                    out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis[0], dtype=Tensor.float_class)))
+                    out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis, dtype=Tensor.float_class)))
                 else:
                     out_tensors.append(Tensor(elements=np.zeros(in_tensors[0].shape.axis[0], dtype=Tensor.float_class)))
 

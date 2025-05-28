@@ -1,9 +1,11 @@
 import unittest
-from layer import FullyConnectedLayer, Pooling2DLayer, Conv2DLayer, PoolingType
+# from layer import Pooling2DLayer, PoolingType
+from layer.fully_connected_layer import FullyConnectedLayer
+from layer_2D.convolution_layer import Conv2DLayer
 
 import unittest
 import numpy as np
-from shape import Shape
+from tensor import Shape
 from tensor import Tensor
 
 
@@ -36,7 +38,8 @@ class TestPooling2D(unittest.TestCase):
             ]
         ]))
         out_tensor = Tensor(shape=Shape((2, 2, 2)))
-        pool_layer = Pooling2DLayer(kernel_size=Shape((2, 2)), stride=Shape((2, 2)), pooling_type=PoolingType.MAX, in_shape=Shape((4, 4, 2)), out_shape=Shape((2, 2, 2)))
+        pool_layer = Pooling2DLayer(kernel_size=Shape((2, 2)), stride=Shape((2, 2)), pooling_type=PoolingType.MAX,
+                                    in_shape=Shape((4, 4, 2)), out_shape=Shape((2, 2, 2)))
 
         pool_layer.forward([in_tensor], [out_tensor])
         expected_forward_result = np.array([
@@ -54,33 +57,34 @@ class TestPooling2D(unittest.TestCase):
         out_tensor.deltas = np.ones((2, 2, 2))
         pool_layer.backward([out_tensor], [in_tensor])
         expected_backward_result = np.array([
-                    [
-                        [0, 0],
-                        [0, 0],
-                        [0, 0],
-                        [0, 0]
-                    ],
-                    [
-                        [0, 0],
-                        [1, 1],
-                        [0, 0],
-                        [1, 1]
-                    ],
-                    [
-                        [0, 0],
-                        [0, 0],
-                        [0, 0],
-                        [0, 0]
-                    ],
-                    [
-                        [0, 0],
-                        [1, 1],
-                        [0, 0],
-                        [1, 1]
-                    ]
-                ])
+            [
+                [0, 0],
+                [0, 0],
+                [0, 0],
+                [0, 0]
+            ],
+            [
+                [0, 0],
+                [1, 1],
+                [0, 0],
+                [1, 1]
+            ],
+            [
+                [0, 0],
+                [0, 0],
+                [0, 0],
+                [0, 0]
+            ],
+            [
+                [0, 0],
+                [1, 1],
+                [0, 0],
+                [1, 1]
+            ]
+        ])
 
         np.testing.assert_array_almost_equal(in_tensor.deltas, expected_backward_result)
+
 
 class TestFullyConnectedLayer(unittest.TestCase):
     def setUp(self) -> None:
@@ -88,7 +92,7 @@ class TestFullyConnectedLayer(unittest.TestCase):
             elements=np.array([[3, 5], [4, 6]], dtype=np.float64)
         )
         self.bias = Tensor(elements=np.array([0.5, 0.6], dtype=np.float64))
-        self.fc_layer = FullyConnectedLayer(in_shape=Shape((2,1)), out_shape=Shape((2, 1)))
+        self.fc_layer = FullyConnectedLayer(in_shape=Shape((2, 1)), out_shape=Shape((2, 1)))
         self.fc_layer.weights = self.weight_matrix
         self.fc_layer.bias = self.bias
 
@@ -125,24 +129,18 @@ class TestFullyConnectedLayer(unittest.TestCase):
             "calculate delta weights function does not calculate the correct deltas for the bias",
         )
 
+
 class TestConv2DLayer(unittest.TestCase):
     def test_forward(self) -> None:
-        conv2d = Conv2DLayer(in_shape=Shape((4, 3, 2)), out_shape=Shape((3, 2, 2)), kernel_size=Shape((2, 2)), num_filters=2)
+        conv2d = Conv2DLayer(in_shape=Shape((4, 3, 2)), out_shape=Shape((3, 2, 2)), kernel_size=Shape((2, 2)),
+                             num_filters=2)
         # this filter has the shape (rows, columns, num_channels, num_filters)
         conv2d.weights = Tensor(
             elements=np.array(
-                [[[ [ 0.1, 0.37],
-                    [ 0.7, 0.9 ]],
-
-                    [[ 0.3, 0.32],
-                    [ 0.9, 0.2 ]]],
-
-
-                    [[[-0.2, -0.9 ],
-                    [ 0.6, 0.3 ]],
-
-                    [[ 0.4, 0.17],
-                    [-1.1, -0.7 ]]]]
+                [
+                    [[[0.1, 0.37], [0.7, 0.9]], [[0.3, 0.32], [0.9, 0.2]]],
+                    [[[-0.2, -0.9], [0.6, 0.3]], [[0.4, 0.17], [-1.1, -0.7]]]
+                ]
             )
         )
 
@@ -151,21 +149,11 @@ class TestConv2DLayer(unittest.TestCase):
         # this tensor has the following shape (rows, columns, num_channels)
         in_tensor = Tensor(
             elements=np.array(
-                [[  [ 0.1, 0.9 ],
-                    [ 1.2, 1.1 ],
-                    [ 0.01, 3.2 ]],
-
-                    [[-0.2, 0.3 ],
-                    [ 1.4, 0.7 ],
-                    [ 0.2, 1.7 ]],
-
-                    [[ 0.5, 0.5 ],
-                    [ 1.6, 2.2 ],
-                    [-0.3, 6.3 ]],
-
-                    [[ 0.6, 0.65],
-                    [ 2.2, 4.4 ],
-                    [ 4., 8.2 ]]]
+                [
+                    [[0.1, 0.9], [1.2, 1.1], [0.01, 3.2]],
+                    [[-0.2, 0.3], [1.4, 0.7], [0.2, 1.7]],
+                    [[0.5, 0.5], [1.6, 2.2], [-0.3, 6.3]],
+                    [[0.6, 0.65], [2.2, 4.4], [4., 8.2]]]
             )
         )
 
@@ -174,15 +162,10 @@ class TestConv2DLayer(unittest.TestCase):
         conv2d.forward([in_tensor], out_tensors)
 
         expected_output = Tensor(
-            elements=np.array(
-                [[  [ 2., 1.469 ],
-                    [ 2.123, -0.1288]],
-
-                    [[-0.34, -0.784 ],
-                    [-3.83, -3.689 ]],
-
-                    [[-0.83, -1.464 ],
-                    [ 2.06, -1.984 ]]],
+            elements=np.array([
+                [[2., 1.469], [2.123, -0.1288]],
+                [[-0.34, -0.784], [-3.83, -3.689]],
+                [[-0.83, -1.464], [2.06, -1.984]]],
                 dtype=np.float64,
             )
         )
@@ -198,22 +181,22 @@ class TestConv2DLayer(unittest.TestCase):
         )
 
     def test_backward(self) -> None:
-        conv2d = Conv2DLayer(in_shape=Shape((4, 3, 2)), out_shape=Shape((3, 2, 2)), kernel_size=Shape((2, 2)), num_filters=2)
+        conv2d = Conv2DLayer(in_shape=Shape((4, 3, 2)), out_shape=Shape((3, 2, 2)), kernel_size=Shape((2, 2)),
+                             num_filters=2)
         # this filter has the shape (rows, columns, num_channels, num_filters)
         conv2d.weights = Tensor(
             elements=np.array(
-                [[[ [ 0.1, 0.37],
-                    [ 0.7, 0.9 ]],
+                [[[[0.1, 0.37],
+                   [0.7, 0.9]],
 
-                    [[ 0.3, 0.32],
-                    [ 0.9, 0.2 ]]],
+                  [[0.3, 0.32],
+                   [0.9, 0.2]]],
 
+                 [[[-0.2, -0.9],
+                   [0.6, 0.3]],
 
-                    [[[-0.2, -0.9 ],
-                    [ 0.6, 0.3 ]],
-
-                    [[ 0.4, 0.17],
-                    [-1.1, -0.7 ]]]]
+                  [[0.4, 0.17],
+                   [-1.1, -0.7]]]]
             )
         )
 
@@ -223,47 +206,47 @@ class TestConv2DLayer(unittest.TestCase):
         # init out_tensor (actually values do not matter since they are not needed for the backward pass
         out_tensor = Tensor(
             elements=np.array(
-                [   [[ 2.,      1.469 ],
-                    [ 2.123,  -0.1288]],
+                [[[2., 1.469],
+                  [2.123, -0.1288]],
 
-                    [[-0.34,   -0.784 ],
-                    [-3.83,   -3.689 ]],
+                 [[-0.34, -0.784],
+                  [-3.83, -3.689]],
 
-                    [[-0.83,   -1.464 ],
-                    [ 2.06,   -1.984 ]]],
+                 [[-0.83, -1.464],
+                  [2.06, -1.984]]],
                 dtype=np.float64,
             )
         )
         # create made up deltas which suit for our test
         out_tensor.deltas = np.array(
-            [[  [ 0.1,  -0.5 ],
-                [-0.25, -0.8 ]],
+            [[[0.1, -0.5],
+              [-0.25, -0.8]],
 
-                [[ 0.33,  0.2 ],
-                [ 1.3,   0.81]],
+             [[0.33, 0.2],
+              [1.3, 0.81]],
 
-                [[-0.6,   0.1 ],
-                [ 0.01,  1.1 ]]],
+             [[-0.6, 0.1],
+              [0.01, 1.1]]],
             dtype=np.float64,
         )
 
         in_tensor = Tensor(
             elements=np.array(
-                [[  [ 0.1, 0.9 ],
-                    [ 1.2, 1.1 ],
-                    [ 0.01, 3.2 ]],
+                [[[0.1, 0.9],
+                  [1.2, 1.1],
+                  [0.01, 3.2]],
 
-                    [[-0.2, 0.3 ],
-                    [ 1.4, 0.7 ],
-                    [ 0.2, 1.7 ]],
+                 [[-0.2, 0.3],
+                  [1.4, 0.7],
+                  [0.2, 1.7]],
 
-                    [[ 0.5, 0.5 ],
-                    [ 1.6, 2.2 ],
-                    [-0.3, 6.3 ]],
+                 [[0.5, 0.5],
+                  [1.6, 2.2],
+                  [-0.3, 6.3]],
 
-                    [[ 0.6, 0.65],
-                    [ 2.2, 4.4 ],
-                    [ 4., 8.2 ]]]
+                 [[0.6, 0.65],
+                  [2.2, 4.4],
+                  [4., 8.2]]]
             )
         )
 
@@ -271,21 +254,21 @@ class TestConv2DLayer(unittest.TestCase):
 
         expected_output = Tensor(
             elements=np.array(
-                    [   [[-0.175,      -0.38      ],
-                        [-0.451,      -0.905     ],
-                        [-0.33100003, -0.385     ]],
+                [[[-0.175, -0.38],
+                  [-0.451, -0.905],
+                  [-0.33100003, -0.385]],
 
-                        [[ 0.537,       0.32099998],
-                        [ 1.3177,      1.8259999 ],
-                        [ 0.41320002,  2.1669998 ]],
+                 [[0.537, 0.32099998],
+                  [1.3177, 1.8259999],
+                  [0.41320002, 2.1669998]],
 
-                        [[-0.269,      -0.072     ],
-                        [-0.5629999,   0.997     ],
-                        [ 1.0127001,  -1.7679999 ]],
+                 [[-0.269, -0.072],
+                  [-0.5629999, 0.997],
+                  [1.0127001, -1.7679999]],
 
-                        [[ 0.03000001, -0.33      ],
-                        [-1.215,       0.926     ],
-                        [ 0.191,      -0.78099996]]]
+                 [[0.03000001, -0.33],
+                  [-1.215, 0.926],
+                  [0.191, -0.78099996]]]
             )
         )
 
@@ -300,22 +283,22 @@ class TestConv2DLayer(unittest.TestCase):
         )
 
     def test_weight_update(self) -> None:
-        conv2d = Conv2DLayer(in_shape=Shape((4, 3, 2)), out_shape=Shape((3, 2, 2)), kernel_size=Shape((2, 2)), num_filters=2)
+        conv2d = Conv2DLayer(in_shape=Shape((4, 3, 2)), out_shape=Shape((3, 2, 2)), kernel_size=Shape((2, 2)),
+                             num_filters=2)
         # this filter has the shape (rows, columns, num_channels, num_filters)
         conv2d.weights = Tensor(
             elements=np.array(
-                [[[ [ 0.1, 0.37],
-                    [ 0.7, 0.9 ]],
+                [[[[0.1, 0.37],
+                   [0.7, 0.9]],
 
-                    [[ 0.3, 0.32],
-                    [ 0.9, 0.2 ]]],
+                  [[0.3, 0.32],
+                   [0.9, 0.2]]],
 
+                 [[[-0.2, -0.9],
+                   [0.6, 0.3]],
 
-                    [[[-0.2, -0.9 ],
-                    [ 0.6, 0.3 ]],
-
-                    [[ 0.4, 0.17],
-                    [-1.1, -0.7 ]]]]
+                  [[0.4, 0.17],
+                   [-1.1, -0.7]]]]
             )
         )
 
@@ -325,48 +308,48 @@ class TestConv2DLayer(unittest.TestCase):
         # init out_tensor (actually values do not matter since they are not needed for the backward pass
         out_tensor = Tensor(
             elements=np.array(
-                [   [[ 2.,      1.469 ],
-                    [ 2.123,  -0.1288]],
+                [[[2., 1.469],
+                  [2.123, -0.1288]],
 
-                    [[-0.34,   -0.784 ],
-                    [-3.83,   -3.689 ]],
+                 [[-0.34, -0.784],
+                  [-3.83, -3.689]],
 
-                    [[-0.83,   -1.464 ],
-                    [ 2.06,   -1.984 ]]],
+                 [[-0.83, -1.464],
+                  [2.06, -1.984]]],
                 dtype=np.float64,
             )
         )
 
         # create made up deltas which suit for our test
         out_tensor.deltas = np.array(
-            [[  [ 0.1,  -0.5 ],
-                [-0.25, -0.8 ]],
+            [[[0.1, -0.5],
+              [-0.25, -0.8]],
 
-                [[ 0.33,  0.2 ],
-                [ 1.3,   0.81]],
+             [[0.33, 0.2],
+              [1.3, 0.81]],
 
-                [[-0.6,   0.1 ],
-                [ 0.01,  1.1 ]]],
+             [[-0.6, 0.1],
+              [0.01, 1.1]]],
             dtype=np.float64,
         )
 
         in_tensor = Tensor(
             elements=np.array(
-                [[  [ 0.1, 0.9 ],
-                    [ 1.2, 1.1 ],
-                    [ 0.01, 3.2 ]],
+                [[[0.1, 0.9],
+                  [1.2, 1.1],
+                  [0.01, 3.2]],
 
-                    [[-0.2, 0.3 ],
-                    [ 1.4, 0.7 ],
-                    [ 0.2, 1.7 ]],
+                 [[-0.2, 0.3],
+                  [1.4, 0.7],
+                  [0.2, 1.7]],
 
-                    [[ 0.5, 0.5 ],
-                    [ 1.6, 2.2 ],
-                    [-0.3, 6.3 ]],
+                 [[0.5, 0.5],
+                  [1.6, 2.2],
+                  [-0.3, 6.3]],
 
-                    [[ 0.6, 0.65],
-                    [ 2.2, 4.4 ],
-                    [ 4., 8.2 ]]]
+                 [[0.6, 0.65],
+                  [2.2, 4.4],
+                  [4., 8.2]]]
             )
         )
 
@@ -374,19 +357,18 @@ class TestConv2DLayer(unittest.TestCase):
 
         expected_output = Tensor(
             elements=np.array(
-                [   [[[ 1.18,    1.894 ],
-                    [ 0.546,   1.767 ]],
+                [[[[1.18, 1.894],
+                   [0.546, 1.767]],
 
-                    [[-0.1235, -0.336 ],
-                    [ 0.494,   5.557 ]]],
+                  [[-0.1235, -0.336],
+                   [0.494, 5.557]]],
 
+                 [[[1.537, 2.856],
+                   [2.534, 6.077]],
 
-                    [[[ 1.537,   2.856 ],
-                    [ 2.534,   6.077 ]],
-
-                    [[-1.052,   3.837 ],
-                    [ 6.003,  13.293 ]]]
-                ], dtype=np.float64
+                  [[-1.052, 3.837],
+                   [6.003, 13.293]]]
+                 ], dtype=np.float64
             )
         )
 
@@ -400,8 +382,6 @@ class TestConv2DLayer(unittest.TestCase):
             f"Conv2D calculate_weights_deltas function does not calculate the correct outputs."
             f"\nOutputs:\n{conv2d.weights.deltas}\nbut expected:\n{expected_output.elements}",
         )
-
-    
 
 
 if __name__ == "__main__":
