@@ -5,10 +5,9 @@ import numpy as np
 
 class PoolingType(Enum):
     MAX = "max"
-
-
     def __str__(self):
         return self.name.lower()
+
 
 class Pooling2DLayer(LayerInterface):
     def __init__(self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, pooling_type: PoolingType, stride=Shape,):  # in/out_shape: Höhe, Breite, Kanäle -> Filter entsprechen den Outputkanälen

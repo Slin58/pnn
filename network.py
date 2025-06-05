@@ -32,7 +32,7 @@ class Network:
         for layer in self.layers:
             # initialize enough out_tensors for layer
             out_tensors = []
-            for _ in in_tensors:    # todo für conv2D, MaxPool anpassen:
+            for in_tensor in in_tensors:
                 if hasattr(layer, 'out_shape'):
                     out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis, dtype=Tensor.float_class)))
                 else:

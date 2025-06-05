@@ -1,6 +1,7 @@
 from layer.input_layer import InputLayer
 from network import Network
 from layer.fully_connected_layer import FullyConnectedLayer
+from layer.flatten import Flatten
 from tensor import Shape
 from activations.softmax_layer import SoftmaxOutputLayer
 from sgd_trainer import SGDTrainer
@@ -10,11 +11,12 @@ from mnist_dataset import MNISTDataset
 from test_model import TestModel
 from layer_2D.input_layer_2D import InputLayer2D
 from layer_2D.convolution_layer import Conv2DLayer
+from layer_2D.pooling_2D_layer import Pooling2DLayer, PoolingType
 
 # Timer
 import time
 
-if __name__ == '__main__':
+def train(data_train, labels_array_train):
     mnist = MNISTDataset()
     labels_array_train, labels_array_test, data_train, data_test = mnist.load_mnist_data()
 
@@ -25,23 +27,35 @@ if __name__ == '__main__':
     network = Network(
         input_layer=InputLayer2D(),
         layers=[
-            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[25, 25, 2]), kernel_size=Shape(axis=[4, 4]), num_filters=2),
-
-            #FullyConnectedLayer(in_shape=Shape(axis=[784, 1]), out_shape=Shape(axis=[200, 1])),
-            #ActivationsSigmoidLayer(),
-            #FullyConnectedLayer(in_shape=Shape(axis=[200, 1]), out_shape=Shape(axis=[80, 1])),
-            #ActivationsSigmoidLayer(),
-            #FullyConnectedLayer(in_shape=Shape(axis=[80, 1]), out_shape=Shape(axis=[10, 1])),
-            #SoftmaxOutputLayer()
+            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[25, 25, 1]), kernel_size=Shape(axis=[4, 4]), num_filters=1),
+            Pooling2DLayer(in_shape=Shape(axis=[25,25,2]), out_shape=Shape(axis=[24,24,2]), kernel_size=Shape(axis=[2,2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[1,1])),
+            Flatten(in_shape=Shape(axis=[24, 24, 2]), out_shape=Shape(axis=[1152,])),
+            FullyConnectedLayer(in_shape=Shape(axis=[1152,]), out_shape=Shape(axis=[200,])),
+            ActivationsSigmoidLayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[200,]), out_shape=Shape(axis=[80,])),
+            ActivationsSigmoidLayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[80,]), out_shape=Shape(axis=[10,])),
+            SoftmaxOutputLayer()
         ],
         delta_params=[],
         caches=[],
     )
-    print(network.forward(data_train[0:0+1])[0].elements)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.05, batchSize=500,
+                     amountEpochs=10)
+    sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
+    return network
+
+if __name__ == '__main__':
+    mnist = MNISTDataset()
+    labels_array_train, labels_array_test, data_train, data_test = mnist.load_mnist_data()
+
+    start_time = time.time()
+
+    network = train(data_train, labels_array_train)
 
     end_time = time.time()
     elapsed_time = end_time - start_time
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
-    #test_model = TestModel()
-    #test_model.test_model(network=network, data_test=data_test, labels_array_test=labels_array_test)
+    test_model = TestModel()
+    test_model.test_model(network=network, data_test=data_test[:20], labels_array_test=labels_array_test[:20])
