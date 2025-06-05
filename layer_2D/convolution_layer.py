@@ -60,13 +60,24 @@ class Conv2DLayer(LayerInterface):
                         for k in range(in_tensor.shape.axis[2]):  # input channel
                             for i in range(self.kernel_size.axis[0]):
                                 for j in range(self.kernel_size.axis[1]):
+                                    # berechnet, welche stellen der in_tensoren abhängig von den out_tensoren betroffen sind:
                                     in_x = out_x + self.kernel_size.axis[0] - 1 - i
                                     in_y = out_y + self.kernel_size.axis[1] - 1 - j
                                     if 0 <= in_x < in_tensor.shape.axis[0] and 0 <= in_y < in_tensor.shape.axis[1]:
                                         in_tensor.deltas[in_x][in_y][k] += out_tensor.deltas[out_x][out_y][f] * weights_rotated[i][j][f][k]
 
     def calculate_delta_weights(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
-        pass
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+
+            for out_x in range(out_tensor.shape.axis[0]):
+                for out_y in range(out_tensor.shape.axis[1]):
+                    for f in range(self.num_filters):   # output channel
+                        for k in range(in_tensor.shape.axis[2]):    # input channel
+                            for i in range(self.kernel_size.axis[0]):
+                                for j in range(self.kernel_size.axis[1]):
+                                    in_x = out_x + self.kernel_size.axis[0] - 1 - i
+                                    in_y = out_y + self.kernel_size.axis[1] - 1 - j
+                                    self.weights.deltas[i][j][f][k] += in_tensor.elements[in_x][in_y][k] * out_tensor.deltas[out_x][out_y][f]
 
     def save_params(self, path):
         pass
