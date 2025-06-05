@@ -60,8 +60,8 @@ class Conv2DLayer(LayerInterface):
                         for k in range(in_tensor.shape.axis[2]):  # input channel
                             for i in range(self.kernel_size.axis[0]):
                                 for j in range(self.kernel_size.axis[1]):
-                                    in_x = out_x + (self.kernel_size.axis[0] - 1 - i)
-                                    in_y = out_y + (self.kernel_size.axis[1] - 1 - j)
+                                    in_x = out_x + self.kernel_size.axis[0] - 1 - i
+                                    in_y = out_y + self.kernel_size.axis[1] - 1 - j
                                     if 0 <= in_x < in_tensor.shape.axis[0] and 0 <= in_y < in_tensor.shape.axis[1]:
                                         in_tensor.deltas[in_x][in_y][k] += out_tensor.deltas[out_x][out_y][f] * weights_rotated[i][j][f][k]
 
