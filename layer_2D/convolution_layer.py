@@ -75,9 +75,9 @@ class Conv2DLayer(LayerInterface):
                         for k in range(in_tensor.shape.axis[2]):    # input channel
                             for i in range(self.kernel_size.axis[0]):
                                 for j in range(self.kernel_size.axis[1]):
-                                    in_x = out_x + self.kernel_size.axis[0] - 1 - i
-                                    in_y = out_y + self.kernel_size.axis[1] - 1 - j
-                                    self.weights.deltas[i][j][f][k] += in_tensor.elements[in_x][in_y][k] * out_tensor.deltas[out_x][out_y][f]
+                                    in_x = out_x + i
+                                    in_y = out_y + j
+                                    self.weights.deltas[i][j][k][f] += in_tensor.elements[in_x][in_y][k] * out_tensor.deltas[out_x][out_y][f]
 
     def save_params(self, path):
         pass
