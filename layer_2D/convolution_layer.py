@@ -43,17 +43,9 @@ class Conv2DLayer(LayerInterface):
         """
 
     def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
-        # Transpose and rotate weights
-        print(self.weights.elements)
-        print("transposed")
         weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
-        print(weights_transposed)
-        print("weights_rotated")
-        weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # rotate 180°
-        print(weights_rotated)
+        weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
-            weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
                     for f in range(self.num_filters):  # output channel
@@ -72,6 +64,7 @@ class Conv2DLayer(LayerInterface):
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
                     for f in range(self.num_filters):   # output channel
+                        self.bias.deltas[f] += out_tensor.deltas[out_x][out_y][f]
                         for k in range(in_tensor.shape.axis[2]):    # input channel
                             for i in range(self.kernel_size.axis[0]):
                                 for j in range(self.kernel_size.axis[1]):
