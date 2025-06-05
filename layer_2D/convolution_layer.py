@@ -24,16 +24,10 @@ class Conv2DLayer(LayerInterface):
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=num_filters))
 
     def forward(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
-        print(out_tensors[0].shape.axis)
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for pos_x in range(0, in_tensor.shape.axis[0]-self.kernel_size.axis[0]+1, self.stride[0]):  # Durchlauf durchs Bild in X-Richtung
                 for pos_y in range(0, in_tensor.shape.axis[1]-self.kernel_size.axis[1]+1, self.stride[1]):  # Durchlauf durchs Bild in Y-Richtung
                     for f in range(self.num_filters):   # out_channels / Filter
-                        print("num_filter:", self.num_filters)
-                        print("f:", f)
-                        print("pos_x", pos_x)
-                        print("pos_y", pos_y)
-
                         out_tensor.elements[int(pos_x / self.stride[0])][int(pos_y / self.stride[1])][f] = self.bias.elements[f]
                         for k in range(in_tensor.shape.axis[2]):    # in_channels
                             for i in range(self.kernel_size.axis[0]):   # Durchlauf in i des Filters + Bild
@@ -47,10 +41,46 @@ class Conv2DLayer(LayerInterface):
         2. Ergebnis Summe aller Kanäle in Filter 1 ist Output1 und dasselbe für die anderen
         3. Auf jeden output den jeweiligen Bias
         """
-        pass
+
+    def backward2(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+        # rotate filter:
+        weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))
+        weights_rotated = np.rot90(weights_transposed, 2)
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1,
+                               self.stride[0]):  # Durchlauf durchs Bild in X-Richtung
+                for pos_y in range(0, in_tensor.shape.axis[1] - self.kernel_size.axis[1] + 1,
+                                   self.stride[1]):  # Durchlauf durchs Bild in Y-Richtung
+                    for f in range(self.num_filters):  # out_channels / Filter
+                        out_tensor.elements[int(pos_x / self.stride[0])][int(pos_y / self.stride[1])][f] = \
+                        self.bias.elements[f]
+                        for k in range(in_tensor.shape.axis[2]):  # in_channels
+                            for i in range(self.kernel_size.axis[0]):  # Durchlauf in i des Filters + Bild
+                                for j in range(self.kernel_size.axis[1]):  # Durchlauf in j des Filters + Bild
+                                    in_tensor.deltas[pos_x + i][pos_y + j][k] += \
+                                    out_tensor.deltas[int(pos_x / self.stride[0])][int(pos_y / self.stride[1])][f] * \
+                                    weights_rotated[i][j][k][f]
 
     def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
-        pass
+        # Transpose and rotate weights
+        print(self.weights.elements)
+        print("transposed")
+        weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
+        print(weights_transposed)
+        print("weights_rotated")
+        weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # rotate 180°
+        print(weights_rotated)
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            for out_x in range(out_tensor.shape.axis[0]):
+                for out_y in range(out_tensor.shape.axis[1]):
+                    for f in range(self.num_filters):  # f: out_channel
+                        for k in range(in_tensor.shape.axis[2]):  # k: in_channel
+                            for i in range(self.kernel_size.axis[0]):
+                                for j in range(self.kernel_size.axis[1]):
+                                    in_x = out_x * self.stride[0] + i
+                                    in_y = out_y * self.stride[1] + j
+                                    if 0 <= in_x < in_tensor.shape.axis[0] and 0 <= in_y < in_tensor.shape.axis[1]:
+                                        in_tensor.deltas[in_x][in_y][k] += out_tensor.deltas[out_x][out_y][f] * weights_rotated[i][j][f][k]
 
     def calculate_delta_weights(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         pass
