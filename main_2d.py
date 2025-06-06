@@ -16,6 +16,7 @@ from layer_2D.pooling_2D_layer import Pooling2DLayer, PoolingType
 # Timer
 import time
 
+
 def train(data_train, labels_array_train):
     mnist = MNISTDataset()
     labels_array_train, labels_array_test, data_train, data_test = mnist.load_mnist_data()
@@ -27,23 +28,25 @@ def train(data_train, labels_array_train):
     network = Network(
         input_layer=InputLayer2D(),
         layers=[
-            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[25, 25, 1]), kernel_size=Shape(axis=[4, 4]), num_filters=1),
-            Pooling2DLayer(in_shape=Shape(axis=[25,25,2]), out_shape=Shape(axis=[24,24,2]), kernel_size=Shape(axis=[2,2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[1,1])),
-            Flatten(in_shape=Shape(axis=[24, 24, 2]), out_shape=Shape(axis=[1152,])),
-            FullyConnectedLayer(in_shape=Shape(axis=[1152,]), out_shape=Shape(axis=[200,])),
+            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[25, 25, 2]),
+                        kernel_size=Shape(axis=[4, 4]), num_filters=2),
+            #Pooling2DLayer(in_shape=Shape(axis=[25, 25, 10]), out_shape=Shape(axis=[24, 24, 10]),
+            #               kernel_size=Shape(axis=[2, 2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[1, 1])),
+            Flatten(in_shape=Shape(axis=[25, 25, 2]), out_shape=Shape(axis=[1250, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[1250, ]), out_shape=Shape(axis=[200, ])),
             ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[200,]), out_shape=Shape(axis=[80,])),
+            FullyConnectedLayer(in_shape=Shape(axis=[200, ]), out_shape=Shape(axis=[80, ])),
             ActivationsSigmoidLayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[80,]), out_shape=Shape(axis=[10,])),
+            FullyConnectedLayer(in_shape=Shape(axis=[80, ]), out_shape=Shape(axis=[10, ])),
             SoftmaxOutputLayer()
         ],
         delta_params=[],
         caches=[],
     )
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.05, batchSize=500,
-                     amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.05, batchSize=100, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
+
 
 if __name__ == '__main__':
     mnist = MNISTDataset()
@@ -58,4 +61,4 @@ if __name__ == '__main__':
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
     test_model = TestModel()
-    test_model.test_model(network=network, data_test=data_test[:20], labels_array_test=labels_array_test[:20])
+    test_model.test_model(network=network, data_test=data_test[:100], labels_array_test=labels_array_test[:100])

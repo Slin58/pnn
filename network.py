@@ -12,6 +12,7 @@ from typing import List
 import numpy as np
 import numpy.typing as npt
 from layer.fully_connected_layer import FullyConnectedLayer
+from layer_2D.convolution_layer import Conv2DLayer
 
 
 class Network:
@@ -32,7 +33,7 @@ class Network:
         for layer in self.layers:
             # initialize enough out_tensors for layer
             out_tensors = []
-            for in_tensor in in_tensors:
+            for _ in in_tensors:
                 if hasattr(layer, 'out_shape'):
                     out_tensors.append(Tensor(elements=np.zeros(layer.out_shape.axis, dtype=Tensor.float_class)))
                 else:
@@ -54,7 +55,7 @@ class Network:
 
             layer.backward(out_tensors=out_tensors, in_tensors=in_tensors)
 
-            if isinstance(layer, FullyConnectedLayer):
+            if isinstance(layer, (FullyConnectedLayer, Conv2DLayer)):
                 layer.calculate_delta_weights(out_tensors, in_tensors)
 
     def save_params(self, folder_path, name):
@@ -92,5 +93,5 @@ class Network:
                     raise Exception("Unknown layer type")
 
         for i in range(len(self.layers)):
-            if isinstance(self.layers[i], FullyConnectedLayer):
+            if isinstance(self.layers[i], (FullyConnectedLayer, Conv2DLayer)):
                 self.layers[i].load_params(path=path + "_layer" + str(i) + ".json")

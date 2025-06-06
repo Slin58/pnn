@@ -1,5 +1,6 @@
 import time
 from layer.fully_connected_layer import FullyConnectedLayer
+from layer_2D.convolution_layer import Conv2DLayer
 from loss.loss_interface import LossInterface
 import numpy as np
 
@@ -35,13 +36,13 @@ class SGDTrainer:
                     # print("Predicted Label: ", predicted[0].elements)
                     forward = self.loss.forward(predictions=predicted, labels=[batch_labels_single])
                     sum_loss += forward
-                    #print(" Loss: ", forward)
+                    # print(" Loss: ", forward)
                     self.loss.backward(predictions=predicted, labels=[batch_labels_single])
 
                     network.backprop()
 
                     for layer in network.layers:
-                        if isinstance(layer, FullyConnectedLayer):
+                        if isinstance(layer, (FullyConnectedLayer, Conv2DLayer)):
                             layer.weights.elements -= self.learningRate * layer.weights.deltas
                             layer.bias.elements -= self.learningRate * layer.bias.deltas
 
@@ -51,14 +52,14 @@ class SGDTrainer:
             else:
 
                 predicted = network.forward(batch_data)
-                #print("Expected Label: ", batch_labels[0].elements)
-                #print("Predicted Label: ", predicted[0].elements)
+                # print("Expected Label: ", batch_labels[0].elements)
+                # print("Predicted Label: ", predicted[0].elements)
                 forward = self.loss.forward(predictions=predicted, labels=batch_labels)
                 print("Epoch: " + str(epoch+1) + " Loss: ", forward)
                 self.loss.backward(predictions=predicted, labels=batch_labels)
                 network.backprop()
 
                 for layer in network.layers:
-                    if isinstance(layer, FullyConnectedLayer):
+                    if isinstance(layer, (FullyConnectedLayer, Conv2DLayer)):
                         layer.weights.elements -= self.learningRate * layer.weights.deltas
                         layer.bias.elements -= self.learningRate * layer.bias.deltas
