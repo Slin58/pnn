@@ -23,7 +23,6 @@ class Conv2DLayer(LayerInterface):
             kernel_size.axis[0], kernel_size.axis[1], in_shape.axis[2], num_filters)))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=num_filters))
 
-
     def forward(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1, self.stride[0]):
@@ -35,20 +34,6 @@ class Conv2DLayer(LayerInterface):
                         acc = self.bias.elements[f]
                         acc += np.sum(region * self.weights.elements[:, :, :, f])  # fully vectorized
                         out_tensor.elements[out_x, out_y, f] = acc
-
-    def forward_old2(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
-        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1, self.stride[0]):
-                out_x = pos_x // self.stride[0]
-                for pos_y in range(0, in_tensor.shape.axis[1] - self.kernel_size.axis[1] + 1, self.stride[1]):
-                    out_y = pos_y // self.stride[1]
-                    for f in range(self.num_filters):
-                        acc = self.bias.elements[f]
-                        for k in range(in_tensor.shape.axis[2]):
-                            acc += np.sum(
-                                in_tensor.elements[pos_x:pos_x + self.kernel_size.axis[0], pos_y:pos_y + self.kernel_size.axis[1], k] * self.weights.elements[:, :, k, f])
-
-                        out_tensor.elements[out_x][out_y][f] = acc
 
     def forward_old(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):

@@ -5,6 +5,7 @@ from activations.relu_layer import ActivationsReLULayer
 from activations.sigmoid_layer import ActivationsSigmoidLayer
 from activations.softmax_layer import SoftmaxOutputLayer
 from activations.tanh_layer import ActivationsTanhLayer
+from layer.flatten import Flatten
 from layer.input_layer import InputLayer
 from layer.layer_interface import LayerInterface
 from tensor import Tensor, Shape
@@ -88,6 +89,13 @@ class Network:
                     self.layers.append(SoftmaxOutputLayer())
                 case "<class 'activations.tanh_layer.ActivationsTanhLayer'>":
                     self.layers.append(ActivationsTanhLayer())
+                case "<class 'layer.flatten.Flatten'>":
+                    self.layers.append(Flatten(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape'])))
+                case "<class 'layer_2D.convolution_layer.Conv2DLayer'>":
+                    self.layers.append(Conv2DLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape']),
+                                                   Shape(axis=layer['kernel_size']), layer['num_filters'],
+                                                   layer['stride']))
+                    # (self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, num_filters: int, stride=(1, 1))
                 case _:
                     print(layer['type'])
                     raise Exception("Unknown layer type")
