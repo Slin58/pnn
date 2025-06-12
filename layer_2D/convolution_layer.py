@@ -2,6 +2,7 @@ import numpy as np
 
 from layer.layer_interface import LayerInterface
 from tensor import Shape, Tensor
+import json
 
 
 class Conv2DLayer(LayerInterface):
@@ -23,6 +24,7 @@ class Conv2DLayer(LayerInterface):
             kernel_size.axis[0], kernel_size.axis[1], in_shape.axis[2], num_filters)))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=num_filters))
 
+
     def forward(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1, self.stride[0]):
@@ -34,6 +36,7 @@ class Conv2DLayer(LayerInterface):
                         acc = self.bias.elements[f]
                         acc += np.sum(region * self.weights.elements[:, :, :, f])  # fully vectorized
                         out_tensor.elements[out_x, out_y, f] = acc
+
 
     def forward_old(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
@@ -117,7 +120,21 @@ class Conv2DLayer(LayerInterface):
                                     self.weights.deltas[i][j][k][f] += in_tensor.elements[in_x][in_y][k] * out_tensor.deltas[out_x][out_y][f]
 
     def save_params(self, path):
-        pass
+        data = {
+            "kernel_size": self.kernel_size.axis,
+            "num_filters": self.num_filters,
+            "stride": self.stride,
+            "weights": self.weights.elements.tolist(),
+            "bias": self.bias.elements.tolist(),
+        }
+        with open(path+".json", "w") as file:
+            json.dump(data, file)
 
     def load_params(self, path):
-        pass
+        with open(path, "r") as openfile:
+            json_data = json.load(openfile)
+            self.kernel_size = Shape(json_data["kernel_size"])
+            self.num_filters = json_data["num_filters"]
+            self.stride = json_data["stride"]
+            self.weights = Tensor(np.array(json_data["weights"]))
+            self.bias = Tensor(np.array(json_data["bias"]))

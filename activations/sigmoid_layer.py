@@ -13,8 +13,14 @@ class ActivationsSigmoidLayer(LayerInterface):
         """
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             # Sigmoid anwenden:out_tensor =  sigmoid(x) = 1 / (1 + exp(-x))
-
             out_tensor.elements = 1.0 / (1.0 + np.exp(-in_tensor.elements))
+            """
+            Todo: Prof. wegen RuntimeWarning frage. Ob es Auswirkungen aus unser Netzwerk hat.
+            
+            -708 > Werte > 709 Daher entweder 0 oder Inf
+            """
+            #print(np.sort(in_tensor.elements))
+            #sys.exit()
 
 
     def backward(self, out_tensors: List[Tensor], in_tensors: List[Tensor]):

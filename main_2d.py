@@ -43,7 +43,7 @@ def train(data_train, labels_array_train):
         delta_params=[],
         caches=[],
     )
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.05, batchSize=100, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=100, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
@@ -62,3 +62,5 @@ if __name__ == '__main__':
 
     test_model = TestModel()
     test_model.test_model(network=network, data_test=data_test[:100], labels_array_test=labels_array_test[:100])
+
+    network.save_params(folder_path="networks_saved", name="Bestmodel2")
