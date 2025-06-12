@@ -23,7 +23,34 @@ class Conv2DLayer(LayerInterface):
             kernel_size.axis[0], kernel_size.axis[1], in_shape.axis[2], num_filters)))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=num_filters))
 
+
     def forward(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1, self.stride[0]):
+                out_x = pos_x // self.stride[0]
+                for pos_y in range(0, in_tensor.shape.axis[1] - self.kernel_size.axis[1] + 1, self.stride[1]):
+                    out_y = pos_y // self.stride[1]
+                    region = in_tensor.elements[pos_x:pos_x + self.kernel_size.axis[0], pos_y:pos_y + self.kernel_size.axis[1],:]  # shape: (ks_x, ks_y, in_channels)
+                    for f in range(self.num_filters):
+                        acc = self.bias.elements[f]
+                        acc += np.sum(region * self.weights.elements[:, :, :, f])  # fully vectorized
+                        out_tensor.elements[out_x, out_y, f] = acc
+
+    def forward_old2(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1, self.stride[0]):
+                out_x = pos_x // self.stride[0]
+                for pos_y in range(0, in_tensor.shape.axis[1] - self.kernel_size.axis[1] + 1, self.stride[1]):
+                    out_y = pos_y // self.stride[1]
+                    for f in range(self.num_filters):
+                        acc = self.bias.elements[f]
+                        for k in range(in_tensor.shape.axis[2]):
+                            acc += np.sum(
+                                in_tensor.elements[pos_x:pos_x + self.kernel_size.axis[0], pos_y:pos_y + self.kernel_size.axis[1], k] * self.weights.elements[:, :, k, f])
+
+                        out_tensor.elements[out_x][out_y][f] = acc
+
+    def forward_old(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for pos_x in range(0, in_tensor.shape.axis[0]-self.kernel_size.axis[0]+1, self.stride[0]):  # Durchlauf durchs Bild in X-Richtung
                 for pos_y in range(0, in_tensor.shape.axis[1]-self.kernel_size.axis[1]+1, self.stride[1]):  # Durchlauf durchs Bild in Y-Richtung
@@ -45,6 +72,26 @@ class Conv2DLayer(LayerInterface):
     def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
         weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
+
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            for out_x in range(out_tensor.shape.axis[0]):
+                for out_y in range(out_tensor.shape.axis[1]):
+                    for f in range(self.num_filters):  # output channel
+                        delta = out_tensor.deltas[out_x, out_y, f]  # scalar
+                        kernel = weights_rotated[:, :, f, :] * delta  # shape: (kH, kW, in_ch)
+
+                        in_x_start = out_x
+                        in_y_start = out_y
+                        in_x_end = in_x_start + self.kernel_size.axis[0]
+                        in_y_end = in_y_start + self.kernel_size.axis[1]
+
+                        if 0 <= in_x_start < in_tensor.shape.axis[0] and 0 < in_x_end <= in_tensor.shape.axis[0] and \
+                                0 <= in_y_start < in_tensor.shape.axis[1] and 0 < in_y_end <= in_tensor.shape.axis[1]:
+                            in_tensor.deltas[in_x_start:in_x_end, in_y_start:in_y_end, :] += kernel
+
+    def backward_old(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+        weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
+        weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
@@ -58,9 +105,21 @@ class Conv2DLayer(LayerInterface):
                                     if 0 <= in_x < in_tensor.shape.axis[0] and 0 <= in_y < in_tensor.shape.axis[1]:
                                         in_tensor.deltas[in_x][in_y][k] += out_tensor.deltas[out_x][out_y][f] * weights_rotated[i][j][f][k]
 
+    def calculate_delta_weights_new(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            for out_x in range(out_tensor.shape.axis[0]):
+                for out_y in range(out_tensor.shape.axis[1]):
+                    for f in range(self.num_filters):  # output channel
+                        self.bias.deltas[f] += out_tensor.deltas[out_x, out_y, f]
+
+                        in_x = out_x + self.kernel_size.axis[0]
+                        in_y = out_y + self.kernel_size.axis[1]
+
+                        patch = in_tensor.elements[out_x:in_x, out_y:in_y, :]  # shape: (kH, kW, in_ch)
+                        self.weights.deltas[:, :, :, f] += patch * out_tensor.deltas[out_x, out_y, f]  # broadcasted
+
     def calculate_delta_weights(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
                     for f in range(self.num_filters):   # output channel
