@@ -15,6 +15,8 @@ from layer_2D.pooling_2D_layer import Pooling2DLayer, PoolingType
 
 # Timer
 import time
+import cProfile
+import pstats
 
 
 def train(data_train, labels_array_train):
@@ -43,7 +45,7 @@ def train(data_train, labels_array_train):
         delta_params=[],
         caches=[],
     )
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=100, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=5000, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
@@ -54,7 +56,16 @@ if __name__ == '__main__':
 
     start_time = time.time()
 
-    network = train(data_train, labels_array_train)
+    with open("profile_output.txt", "w") as f:
+        profiler = cProfile.Profile()
+        profiler.enable()
+
+        network = train(data_train, labels_array_train)
+
+        profiler.disable()
+        ps = pstats.Stats(profiler, stream=f).sort_stats("cumulative")
+        ps.print_stats()
+
 
     end_time = time.time()
     elapsed_time = end_time - start_time
