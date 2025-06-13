@@ -1,5 +1,6 @@
 from layer.layer_interface import LayerInterface
 from tensor import Tensor, Shape
+import json
 
 
 class Flatten(LayerInterface):
@@ -20,3 +21,15 @@ class Flatten(LayerInterface):
             in_tensor.shape = self.in_shape
             in_tensor.deltas = out_tensor.deltas.reshape(
                 (self.in_shape.axis[0], self.in_shape.axis[1], self.in_shape.axis[2]))
+
+    def to_dict(self):
+        return {
+            "type": str(type(self)),
+            "in_shape": self.in_shape.axis,
+            "out_shape": self.out_shape.axis
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        layer = cls(in_shape=Shape(axis=data["in_shape"]), out_shape=Shape(axis=data["out_shape"]))
+        return layer

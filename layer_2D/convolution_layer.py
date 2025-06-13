@@ -138,3 +138,24 @@ class Conv2DLayer(LayerInterface):
             self.stride = json_data["stride"]
             self.weights = Tensor(np.array(json_data["weights"]))
             self.bias = Tensor(np.array(json_data["bias"]))
+
+    def to_dict(self):
+        return {
+            "type": str(type(self)),
+            "in_shape": self.in_shape.axis,
+            "out_shape": self.out_shape.axis,
+            "kernel_size": self.kernel_size.axis,
+            "num_filters": self.num_filters,
+            "stride": self.stride,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        layer = cls(
+            in_shape=Shape(axis=data["in_shape"]),
+            out_shape=Shape(axis=data["out_shape"]),
+            kernel_size=data["kernel_size"],
+            num_filters=data["num_filters"],
+            stride=data["stride"],
+        )
+        return layer

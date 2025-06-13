@@ -64,3 +64,4 @@ if __name__ == '__main__':
     test_model.test_model(network=network, data_test=data_test[:100], labels_array_test=labels_array_test[:100])
 
     network.save_params(folder_path="networks_saved", name="Bestmodel2")
+    network.load_params(folder_path="networks_saved", name="Bestmodel2")

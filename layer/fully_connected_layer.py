@@ -62,7 +62,7 @@ class FullyConnectedLayer(LayerInterface):
         return {
             "type": str(type(self)),
             "in_shape": self.in_shape.axis,
-            "out_shape": self.out_shape.axis,
+            "out_shape": self.out_shape.axis
         }
 
     @classmethod
