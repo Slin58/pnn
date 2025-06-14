@@ -86,7 +86,7 @@ class Pooling2DLayer(LayerInterface):
             "in_shape": self.in_shape.axis,
             "out_shape": self.out_shape.axis,
             "kernel_size": self.kernel_size.axis,
-            "stride": self.stride,
+            "stride": self.stride.axis,
             "pooling_type": self.pooling_type
         }
 
@@ -95,8 +95,8 @@ class Pooling2DLayer(LayerInterface):
         layer = cls(
             in_shape=Shape(axis=data["in_shape"]),
             out_shape=Shape(axis=data["out_shape"]),
-            kernel_size=data["kernel_size"],
-            stride=data["stride"],
+            kernel_size=Shape(axis=data["kernel_size"]),
+            stride=Shape(axis=data["stride"]),
             pooling_type=data["pooling_type"]
         )
         return layer
