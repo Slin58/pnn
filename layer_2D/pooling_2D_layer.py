@@ -10,7 +10,7 @@ class PoolingType(Enum):
 
 
 class Pooling2DLayer(LayerInterface):
-    def __init__(self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, pooling_type: PoolingType, stride=Shape,):  # in/out_shape: Höhe, Breite, Kanäle -> Filter entsprechen den Outputkanälen
+    def __init__(self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, pooling_type: PoolingType, stride: Shape,):  # in/out_shape: Höhe, Breite, Kanäle -> Filter entsprechen den Outputkanälen
         super().__init__()
         # check if out_shape is valid based on in_shape, kernel_size, and stride
         if (out_shape.axis[0] != (in_shape.axis[0] - kernel_size.axis[0]) / stride.axis[0] + 1
@@ -79,3 +79,24 @@ class Pooling2DLayer(LayerInterface):
                             dx, dy = np.unravel_index(index_number, window[:, :, c].shape) # get x and y coordinates of the max value in the window (because position is the number within the window)
                             # Route the gradient from the output back to this position
                             in_tensor.deltas[pos_x + dx, pos_y + dy, c] += out_tensor.deltas[i, j, c] # add the gradient from the output tensor to the input tensor at the position of the max value in the window 
+
+    def to_dict(self):
+        return {
+            "type": str(type(self)),
+            "in_shape": self.in_shape.axis,
+            "out_shape": self.out_shape.axis,
+            "kernel_size": self.kernel_size.axis,
+            "stride": self.stride,
+            "pooling_type": self.pooling_type
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        layer = cls(
+            in_shape=Shape(axis=data["in_shape"]),
+            out_shape=Shape(axis=data["out_shape"]),
+            kernel_size=data["kernel_size"],
+            stride=data["stride"],
+            pooling_type=data["pooling_type"]
+        )
+        return layer

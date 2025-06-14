@@ -1,6 +1,4 @@
 import numpy as np
-from numpy.lib._stride_tricks_impl import sliding_window_view
-
 from layer.layer_interface import LayerInterface
 from tensor import Shape, Tensor
 import json
@@ -9,10 +7,10 @@ import json
 class Conv2DLayer(LayerInterface):
 
     # in_shape = Shape((4, 3, 2)), out_shape = Shape((3, 2, 2)), kernel_size = Shape((2, 2)), num_filters = 2
-    def __init__(self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, num_filters: int, stride=(1, 1)):  # in/out_shape: Höhe, Breite, Kanäle -> Filter entsprechen den Outputkanälen
+    def __init__(self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, num_filters: int, stride=Shape([1, 1])):  # in/out_shape: Höhe, Breite, Kanäle -> Filter entsprechen den Outputkanälen
         super().__init__()
-        if (out_shape.axis[0] != (in_shape.axis[0] - kernel_size.axis[0]) / stride[0] + 1
-                or out_shape.axis[1] != (in_shape.axis[1] - kernel_size.axis[1]) / stride[1] + 1):
+        if (out_shape.axis[0] != (in_shape.axis[0] - kernel_size.axis[0]) / stride.axis[0] + 1
+                or out_shape.axis[1] != (in_shape.axis[1] - kernel_size.axis[1]) / stride.axis[1] + 1):
             raise ValueError('out_shape must be (in_shape - kernel) / stride + 1)')
 
         self.in_shape = in_shape
@@ -21,18 +19,25 @@ class Conv2DLayer(LayerInterface):
         self.num_filters = num_filters
         self.stride = stride
 
+        fan_in = kernel_size.axis[0] * kernel_size.axis[1] * in_shape.axis[2]
+        self.weights = Tensor(elements=np.random.randn(
+            kernel_size.axis[0], kernel_size.axis[1], in_shape.axis[2], num_filters
+        ) * np.sqrt(2. / fan_in))
+        self.bias = Tensor(elements=np.zeros(num_filters))
+        """        
         self.weights = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=(
             kernel_size.axis[0], kernel_size.axis[1], in_shape.axis[2], num_filters)))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=num_filters))
+        """
 
     def forward(self, in_tensors: list, out_tensors: list):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            out_height = (in_tensor.shape.axis[0] - self.weights.shape.axis[0]) // self.stride[0] + 1
-            out_width = (in_tensor.shape.axis[1] - self.weights.shape.axis[1]) // self.stride[1] + 1
+            out_height = (in_tensor.shape.axis[0] - self.weights.shape.axis[0]) // self.stride.axis[0] + 1
+            out_width = (in_tensor.shape.axis[1] - self.weights.shape.axis[1]) // self.stride.axis[1] + 1
 
             s = in_tensor.elements.strides
             shape = (out_height, out_width, self.weights.shape.axis[0], self.weights.shape.axis[1], self.weights.shape.axis[2])
-            strides = (s[0] * self.stride[0], s[1] * self.stride[1], s[0], s[1], s[2])
+            strides = (s[0] * self.stride.axis[0], s[1] * self.stride.axis[1], s[0], s[1], s[2])
             x_windows = np.lib.stride_tricks.as_strided(in_tensor.elements, shape=shape, strides=strides)
 
             out = np.einsum('xyhwc,hwco->xyo', x_windows, self.weights.elements)
@@ -43,14 +48,14 @@ class Conv2DLayer(LayerInterface):
 
     def forward_old(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            for pos_x in range(0, in_tensor.shape.axis[0]-self.kernel_size.axis[0]+1, self.stride[0]):  # Durchlauf durchs Bild in X-Richtung
-                for pos_y in range(0, in_tensor.shape.axis[1]-self.kernel_size.axis[1]+1, self.stride[1]):  # Durchlauf durchs Bild in Y-Richtung
+            for pos_x in range(0, in_tensor.shape.axis[0]-self.kernel_size.axis[0]+1, self.stride.axis[0]):  # Durchlauf durchs Bild in X-Richtung
+                for pos_y in range(0, in_tensor.shape.axis[1]-self.kernel_size.axis[1]+1, self.stride.axis[1]):  # Durchlauf durchs Bild in Y-Richtung
                     for f in range(self.num_filters):   # out_channels / Filter
-                        out_tensor.elements[int(pos_x / self.stride[0])][int(pos_y / self.stride[1])][f] = self.bias.elements[f]
+                        out_tensor.elements[int(pos_x / self.stride.axis[0])][int(pos_y / self.stride.axis[1])][f] = self.bias.elements[f]
                         for k in range(in_tensor.shape.axis[2]):    # in_channels
                             for i in range(self.kernel_size.axis[0]):   # Durchlauf in i des Filters + Bild
                                 for j in range(self.kernel_size.axis[1]):   # Durchlauf in j des Filters + Bild
-                                    out_tensor.elements[int(pos_x/self.stride[0])][int(pos_y/self.stride[1])][f] \
+                                    out_tensor.elements[int(pos_x/self.stride.axis[0])][int(pos_y/self.stride.axis[1])][f] \
                                         += in_tensor.elements[pos_x+i][pos_y+j][k] * self.weights.elements[i][j][k][f]
         """
         Forward Convolution:
@@ -172,9 +177,6 @@ class Conv2DLayer(LayerInterface):
 
     def save_params(self, path):
         data = {
-            "kernel_size": self.kernel_size.axis,
-            "num_filters": self.num_filters,
-            "stride": self.stride,
             "weights": self.weights.elements.tolist(),
             "bias": self.bias.elements.tolist(),
         }
@@ -184,9 +186,6 @@ class Conv2DLayer(LayerInterface):
     def load_params(self, path):
         with open(path, "r") as openfile:
             json_data = json.load(openfile)
-            self.kernel_size = Shape(json_data["kernel_size"])
-            self.num_filters = json_data["num_filters"]
-            self.stride = json_data["stride"]
             self.weights = Tensor(np.array(json_data["weights"]))
             self.bias = Tensor(np.array(json_data["bias"]))
 
@@ -197,7 +196,7 @@ class Conv2DLayer(LayerInterface):
             "out_shape": self.out_shape.axis,
             "kernel_size": self.kernel_size.axis,
             "num_filters": self.num_filters,
-            "stride": self.stride,
+            "stride": self.stride.axis,
         }
 
     @classmethod
@@ -207,6 +206,6 @@ class Conv2DLayer(LayerInterface):
             out_shape=Shape(axis=data["out_shape"]),
             kernel_size=data["kernel_size"],
             num_filters=data["num_filters"],
-            stride=data["stride"],
+            stride=Shape(axis=data["stride"]),
         )
         return layer

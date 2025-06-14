@@ -93,12 +93,13 @@ class Network:
                 case "<class 'layer.flatten.Flatten'>":
                     self.layers.append(Flatten(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape'])))
                 case "<class 'layer_2D.pooling_2D_layer.Pooling2DLayer'>":
-                    self.layers.append(Pooling2DLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape'])))
+                    self.layers.append(Pooling2DLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape']),
+                                                      kernel_size=Shape(axis=layer["kernel_size"]), pooling_type=Shape(axis=layer["pooling_type"]),
+                                                      stride=Shape(axis=layer["stride"])))
                 case "<class 'layer_2D.convolution_layer.Conv2DLayer'>":
                     self.layers.append(Conv2DLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape']),
                                                    Shape(axis=layer['kernel_size']), layer['num_filters'],
-                                                   layer['stride']))
-                    # (self, in_shape: Shape, out_shape: Shape, kernel_size: Shape, num_filters: int, stride=(1, 1))
+                                                   Shape(axis=layer['stride'])))
                 case _:
                     print(layer['type'])
                     raise Exception("Unknown layer type")
