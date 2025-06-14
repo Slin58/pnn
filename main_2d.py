@@ -31,15 +31,15 @@ def train(data_train, labels_array_train):
     network = Network(
         input_layer=InputLayer2D(),
         layers=[
-            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[25, 25, 2]),
-                        kernel_size=Shape(axis=[4, 4]), num_filters=2),
-            #Pooling2DLayer(in_shape=Shape(axis=[25, 25, 10]), out_shape=Shape(axis=[24, 24, 10]),
-            #               kernel_size=Shape(axis=[2, 2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[1, 1])),
-            Flatten(in_shape=Shape(axis=[25, 25, 2]), out_shape=Shape(axis=[1250, ])),
-            FullyConnectedLayer(in_shape=Shape(axis=[1250, ]), out_shape=Shape(axis=[200, ])),
-            ActivationsReLULayer(),
+            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[26, 26, 2]),
+                        kernel_size=Shape(axis=[3, 3]), num_filters=2),
+            Pooling2DLayer(in_shape=Shape(axis=[26, 26, 2]), out_shape=Shape(axis=[13, 13, 2]),
+                           kernel_size=Shape(axis=[2, 2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[2, 2])),
+            Flatten(in_shape=Shape(axis=[13, 13, 2]), out_shape=Shape(axis=[338, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[338, ]), out_shape=Shape(axis=[200, ])),
+            ActivationsSigmoidLayer(),
             FullyConnectedLayer(in_shape=Shape(axis=[200, ]), out_shape=Shape(axis=[80, ])),
-            ActivationsReLULayer(),
+            ActivationsSigmoidLayer(),
             FullyConnectedLayer(in_shape=Shape(axis=[80, ]), out_shape=Shape(axis=[10, ])),
             SoftmaxOutputLayer()
         ],
@@ -47,7 +47,7 @@ def train(data_train, labels_array_train):
         caches=[],
     )
     #network.load_params(folder_path="networks_saved", name="Bestmodel2")
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.0002, batchSize=1000, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.0005, batchSize=100, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
@@ -74,6 +74,6 @@ if __name__ == '__main__':
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
     test_model = TestModel()
-    test_model.test_model(network=network, data_test=data_test[:1000], labels_array_test=labels_array_test[:1000])
+    test_model.test_model(network=network, data_test=data_test[:10_000], labels_array_test=labels_array_test[:10_000])
 
     network.save_params(folder_path="networks_saved", name="Bestmodel2")

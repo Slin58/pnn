@@ -8,7 +8,7 @@ from activations.tanh_layer import ActivationsTanhLayer
 from layer.flatten import Flatten
 from layer.input_layer import InputLayer
 from layer.layer_interface import LayerInterface
-from layer_2D.pooling_2D_layer import Pooling2DLayer
+from layer_2D.pooling_2D_layer import Pooling2DLayer, PoolingType
 from tensor import Tensor, Shape
 from typing import List
 import numpy as np
@@ -94,7 +94,7 @@ class Network:
                     self.layers.append(Flatten(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape'])))
                 case "<class 'layer_2D.pooling_2D_layer.Pooling2DLayer'>":
                     self.layers.append(Pooling2DLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape']),
-                                                      kernel_size=Shape(axis=layer["kernel_size"]), pooling_type=Shape(axis=layer["pooling_type"]),
+                                                      kernel_size=Shape(axis=layer["kernel_size"]), pooling_type=PoolingType[layer["pooling_type"]],
                                                       stride=Shape(axis=layer["stride"])))
                 case "<class 'layer_2D.convolution_layer.Conv2DLayer'>":
                     self.layers.append(Conv2DLayer(Shape(axis=layer['in_shape']), Shape(axis=layer['out_shape']),
