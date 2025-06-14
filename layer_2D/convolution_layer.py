@@ -1,4 +1,5 @@
 import numpy as np
+from numpy.lib._stride_tricks_impl import sliding_window_view
 
 from layer.layer_interface import LayerInterface
 from tensor import Shape, Tensor
@@ -68,14 +69,12 @@ class Conv2DLayer(LayerInterface):
                         delta = out_tensor.deltas[out_x, out_y, f]  # scalar
                         kernel = weights_rotated[:, :, f, :] * delta  # shape: (kH, kW, in_ch)
 
-                        in_x_start = out_x
-                        in_y_start = out_y
-                        in_x_end = in_x_start + self.kernel_size.axis[0]
-                        in_y_end = in_y_start + self.kernel_size.axis[1]
+                        in_x_end = out_x + self.kernel_size.axis[0]
+                        in_y_end = out_y + self.kernel_size.axis[1]
 
-                        if 0 <= in_x_start < in_tensor.shape.axis[0] and 0 < in_x_end <= in_tensor.shape.axis[0] and \
-                                0 <= in_y_start < in_tensor.shape.axis[1] and 0 < in_y_end <= in_tensor.shape.axis[1]:
-                            in_tensor.deltas[in_x_start:in_x_end, in_y_start:in_y_end, :] += kernel
+                        if 0 <= out_x < in_tensor.shape.axis[0] and 0 < in_x_end <= in_tensor.shape.axis[0] and \
+                                0 <= out_y < in_tensor.shape.axis[1] and 0 < in_y_end <= in_tensor.shape.axis[1]:
+                            in_tensor.deltas[out_x:in_x_end, out_y:in_y_end, :] += kernel
 
     def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         """

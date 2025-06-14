@@ -45,7 +45,7 @@ def train(data_train, labels_array_train):
         delta_params=[],
         caches=[],
     )
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=5000, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.01, batchSize=600, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
