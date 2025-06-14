@@ -34,7 +34,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
 
 **network.load_params(folder_path="networks_saved", name="bestmodel")**
 
-## Ergebnisse
+## Ergebnisse Neural Network
 
 ### Best Model:
 * **Archtitektur 1**
@@ -115,3 +115,33 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Loss (Epoche 10): 0.132
    * Trainings-Zeit: 113.13 Sekunden
  *  **Test Genauigkeit:** 95.16%
+
+
+
+## Ergebnisse CNN
+
+### Best Model:
+* **Architektur 1**
+
+   | **Epoch** | **Loss** | **Elapsed Time (s)** |
+   |-----------|----------|----------------------|
+   | 1         | 0.3578   | 252.65               |
+   | 2         | 0.1914   | 356.54               |
+   | 3         | 0.1529   | 250.19               |
+   | 4         | 0.1370   | 248.70               |
+   | 5         | 0.1279   | 247.60               |
+   | 6         | 0.1130   | 247.24               |
+   | 7         | 0.1074   | 247.84               |
+   | 8         | 0.0918   | 253.08               |
+   | 9         | 0.0862   | 248.20               |
+   | 10        | 0.0670   | 255.26               |
+
+
+### Architektur 1
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,2) --> Pooling_Max (13,13,2) --> Flatten (338) --> Fully Connected (200) --> ReLu --> Fully Connected (80) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.0002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0670
+   * Trainings-Zeit: 2610.03 Sekunden
+ *  **Test Genauigkeit:** 96.28%
