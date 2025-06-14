@@ -57,7 +57,7 @@ class Conv2DLayer(LayerInterface):
         3. Auf jeden output den jeweiligen Bias
         """
 
-    def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+    def backward_false(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
         weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
 
@@ -77,6 +77,56 @@ class Conv2DLayer(LayerInterface):
                                 0 <= in_y_start < in_tensor.shape.axis[1] and 0 < in_y_end <= in_tensor.shape.axis[1]:
                             in_tensor.deltas[in_x_start:in_x_end, in_y_start:in_y_end, :] += kernel
 
+    def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+        """
+        Calculates the gradient with respect to the input tensor (d_in) using
+        a vectorized convolution operation.
+        """
+        # This weight preparation can be cached if weights are constant between calls.
+        # Transpose weights to swap input/output channels for the backward pass.
+        # Shape: [kH, kW, in_ch, out_ch] -> [kH, kW, out_ch, in_ch]
+        weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))
+        # Rotate weights by 180° for convolution.
+        weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))
+
+        kH, kW = self.kernel_size.axis[0], self.kernel_size.axis[1]
+
+        # Process each sample in the batch.
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            d_out = out_tensor.deltas
+            in_H, in_W, _ = in_tensor.shape.axis
+            _, _, out_ch = out_tensor.shape.axis
+
+            # 1. Pad the output deltas.
+            # This mimics a 'full' convolution, ensuring the output gradient (d_in)
+            # has the correct shape corresponding to the original input tensor.
+            pad_h = kH - 1
+            pad_w = kW - 1
+            d_out_padded = np.pad(d_out,
+                                  pad_width=((pad_h, pad_h), (pad_w, pad_w), (0, 0)),
+                                  mode='constant')
+
+            # 2. Create a sliding-window view of the padded deltas.
+            # This avoids making an explicit copy of the data for each window,
+            # saving memory and time.
+            s = d_out_padded.strides
+            view_shape = (in_H, in_W, kH, kW, out_ch)
+            view_strides = (s[0], s[1], s[0], s[1], s[2])
+            d_out_view = np.lib.stride_tricks.as_strided(d_out_padded,
+                                                         shape=view_shape,
+                                                         strides=view_strides,
+                                                         writeable=False)
+
+            # 3. Perform the convolution using Einstein summation (einsum).
+            # This single, highly optimized operation replaces all the inner loops.
+            # It computes the dot product between the sliding windows and the rotated
+            # kernel, summing over the kernel dimensions (i, j) and output channels (f).
+            # Signature: 'xyijf,ijfk->xyk'
+            in_deltas = np.einsum('xyijf,ijfk->xyk', d_out_view, weights_rotated)
+
+            # 4. Accumulate the gradients.
+            in_tensor.deltas += in_deltas
+
     def backward_old(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
         weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
@@ -93,7 +143,7 @@ class Conv2DLayer(LayerInterface):
                                     if 0 <= in_x < in_tensor.shape.axis[0] and 0 <= in_y < in_tensor.shape.axis[1]:
                                         in_tensor.deltas[in_x][in_y][k] += out_tensor.deltas[out_x][out_y][f] * weights_rotated[i][j][f][k]
 
-    def calculate_delta_weights_new(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+    def calculate_delta_weights(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
@@ -106,7 +156,7 @@ class Conv2DLayer(LayerInterface):
                         patch = in_tensor.elements[out_x:in_x, out_y:in_y, :]  # shape: (kH, kW, in_ch)
                         self.weights.deltas[:, :, :, f] += patch * out_tensor.deltas[out_x, out_y, f]  # broadcasted
 
-    def calculate_delta_weights(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+    def calculate_delta_weights_old(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
