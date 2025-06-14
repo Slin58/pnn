@@ -25,18 +25,20 @@ class Conv2DLayer(LayerInterface):
             kernel_size.axis[0], kernel_size.axis[1], in_shape.axis[2], num_filters)))
         self.bias = Tensor(elements=np.random.uniform(low=-0.5, high=0.5, size=num_filters))
 
-
-    def forward(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
+    def forward(self, in_tensors: list, out_tensors: list):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            for pos_x in range(0, in_tensor.shape.axis[0] - self.kernel_size.axis[0] + 1, self.stride[0]):
-                out_x = pos_x // self.stride[0]
-                for pos_y in range(0, in_tensor.shape.axis[1] - self.kernel_size.axis[1] + 1, self.stride[1]):
-                    out_y = pos_y // self.stride[1]
-                    region = in_tensor.elements[pos_x:pos_x + self.kernel_size.axis[0], pos_y:pos_y + self.kernel_size.axis[1],:]  # shape: (ks_x, ks_y, in_channels)
-                    for f in range(self.num_filters):
-                        acc = self.bias.elements[f]
-                        acc += np.sum(region * self.weights.elements[:, :, :, f])  # fully vectorized
-                        out_tensor.elements[out_x, out_y, f] = acc
+            out_height = (in_tensor.shape.axis[0] - self.weights.shape.axis[0]) // self.stride[0] + 1
+            out_width = (in_tensor.shape.axis[1] - self.weights.shape.axis[1]) // self.stride[1] + 1
+
+            s = in_tensor.elements.strides
+            shape = (out_height, out_width, self.weights.shape.axis[0], self.weights.shape.axis[1], self.weights.shape.axis[2])
+            strides = (s[0] * self.stride[0], s[1] * self.stride[1], s[0], s[1], s[2])
+            x_windows = np.lib.stride_tricks.as_strided(in_tensor.elements, shape=shape, strides=strides)
+
+            out = np.einsum('xyhwc,hwco->xyo', x_windows, self.weights.elements)
+
+            out += self.bias.elements
+            out_tensor.elements = out
 
 
     def forward_old(self, in_tensors: list[Tensor], out_tensors: list[Tensor]):
