@@ -37,9 +37,9 @@ def train(data_train, labels_array_train):
                            kernel_size=Shape(axis=[2, 2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[2, 2])),
             Flatten(in_shape=Shape(axis=[13, 13, 2]), out_shape=Shape(axis=[338, ])),
             FullyConnectedLayer(in_shape=Shape(axis=[338, ]), out_shape=Shape(axis=[200, ])),
-            ActivationsSigmoidLayer(),
+            ActivationsReLULayer(),
             FullyConnectedLayer(in_shape=Shape(axis=[200, ]), out_shape=Shape(axis=[80, ])),
-            ActivationsSigmoidLayer(),
+            ActivationsReLULayer(),
             FullyConnectedLayer(in_shape=Shape(axis=[80, ]), out_shape=Shape(axis=[10, ])),
             SoftmaxOutputLayer()
         ],
@@ -47,7 +47,7 @@ def train(data_train, labels_array_train):
         caches=[],
     )
     #network.load_params(folder_path="networks_saved", name="Bestmodel2")
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.0005, batchSize=100, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.0003, batchSize=60_000, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
@@ -74,6 +74,6 @@ if __name__ == '__main__':
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
     test_model = TestModel()
-    test_model.test_model(network=network, data_test=data_test[:10_000], labels_array_test=labels_array_test[:10_000])
+    test_model.test_model(network=network, data_test=data_test, labels_array_test=labels_array_test)
 
     network.save_params(folder_path="networks_saved", name="Bestmodel2")

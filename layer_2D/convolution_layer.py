@@ -149,7 +149,35 @@ class Conv2DLayer(LayerInterface):
                                     if 0 <= in_x < in_tensor.shape.axis[0] and 0 <= in_y < in_tensor.shape.axis[1]:
                                         in_tensor.deltas[in_x][in_y][k] += out_tensor.deltas[out_x][out_y][f] * weights_rotated[i][j][f][k]
 
+
     def calculate_delta_weights(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
+        kH, kW, in_ch, out_ch = self.weights.shape.axis
+        stride_h, stride_w = self.stride.axis
+
+        # Initialisiere deltas auf 0
+        self.weights.deltas.fill(0)
+        self.bias.deltas.fill(0)
+
+        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
+            in_H, in_W, _ = in_tensor.shape.axis
+            out_H, out_W, _ = out_tensor.shape.axis
+
+            # Sliding-Window-Ansicht auf das Eingabebild
+            s = in_tensor.elements.strides
+            shape = (out_H, out_W, kH, kW, in_ch)
+            strides = (s[0] * stride_h, s[1] * stride_w, s[0], s[1], s[2])
+            x_windows = np.lib.stride_tricks.as_strided(in_tensor.elements, shape=shape, strides=strides)
+
+            # out_tensor.deltas hat Form (out_H, out_W, out_ch)
+            # Berechne gewichtete Gradienten mit einsum
+            # 'xyhwc, xyo -> hwco' summiert über x und y, erhält Gradienten für jeden Filter
+            self.weights.deltas += np.einsum('xyhwc,xyo->hwco', x_windows, out_tensor.deltas)
+
+            # Bias-Gradient: Summe über alle Positionen im Output für jeden Filter
+            self.bias.deltas += np.sum(out_tensor.deltas, axis=(0, 1))
+
+
+    def calculate_delta_weights_2(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             for out_x in range(out_tensor.shape.axis[0]):
                 for out_y in range(out_tensor.shape.axis[1]):
