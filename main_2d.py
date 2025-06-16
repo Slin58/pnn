@@ -56,13 +56,22 @@ if __name__ == '__main__':
     mnist = MNISTDataset()
     labels_array_train, labels_array_test, data_train, data_test = mnist.load_mnist_data()
 
-    start_time = time.time()
+    train = input("Do you want to train a network (y) or load params (n)? ")
 
-    network = train(data_train, labels_array_train)
-
-    end_time = time.time()
-    elapsed_time = end_time - start_time
-    print(f"Elapsed time: {elapsed_time:.2f} seconds")
+    if train == "y":
+        start_time = time.time()
+        network = train(data_train, labels_array_train)
+        end_time = time.time()
+        elapsed_time = end_time - start_time
+        print(f"Elapsed time: {elapsed_time:.2f} seconds")
+    else:
+        network = Network(
+            input_layer=InputLayer2D(),
+            layers=[],
+            delta_params=[],
+            caches=[],
+        )
+        network.load_params(folder_path="networks_saved", name="Bestmodel2D")
 
     test_model = TestModel()
     test_model.test_model(network=network, data_test=data_test, labels_array_test=labels_array_test)
