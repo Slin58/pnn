@@ -121,20 +121,20 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
 ## Ergebnisse CNN
 
 ### Best Model:
-* **Architektur 1**
+* **Architektur 8**
 
    | **Epoch** | **Loss** | **Elapsed Time (s)** |
    |-----------|----------|----------------------|
-   | 1         | 0.3578   | 252.65               |
-   | 2         | 0.1914   | 356.54               |
-   | 3         | 0.1529   | 250.19               |
-   | 4         | 0.1370   | 248.70               |
-   | 5         | 0.1279   | 247.60               |
-   | 6         | 0.1130   | 247.24               |
-   | 7         | 0.1074   | 247.84               |
-   | 8         | 0.0918   | 253.08               |
-   | 9         | 0.0862   | 248.20               |
-   | 10        | 0.0670   | 255.26               |
+   | 1         | 0.1841   | 207.29               |
+   | 2         | 0.0709   | 189.53               |
+   | 3         | 0.0428   | 172.02               |
+   | 4         | 0.0277   | 179.38               |
+   | 5         | 0.0179   | 179.42               |
+   | 6         | 0.0124   | 186.69               |
+   | 7         | 0.0087   | 180.04               |
+   | 8         | 0.0079   | 177.37               |
+   | 9         | 0.0093   | 186.28               |
+   | 10        | 0.0068   | 190.13               |
 
 
 ### Architektur 1
@@ -142,6 +142,78 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
  * **Training:** 
    * Lern-Rate: 0.0002
    * Loss: Cross Entropy
-   * Loss (Epoche 10): 0.0670
-   * Trainings-Zeit: 2610.03 Sekunden
- *  **Test Genauigkeit:** 96.28%
+   * Loss (Epoche 10): 0.0745
+   * Trainings-Zeit: 569.53 Sekunden
+ *  **Test Genauigkeit:** 96.49%
+
+### Architektur 2
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,2) --> Pooling_Max (13,13,2) --> Flatten (338) --> Fully Connected (200) --> ReLu --> Fully Connected (80) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0121
+   * Trainings-Zeit: 614.24 Sekunden
+ *  **Test Genauigkeit:** 97.20%
+
+### Architektur 3
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,3) --> Pooling_Max (13,13,3) --> Conv2D (11,11,3) --> Flatten (363) --> Fully Connected (128) --> ReLu --> Fully Connected (32) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0193
+   * Trainings-Zeit: 727.89 Sekunden
+ *  **Test Genauigkeit:** 97.46%
+
+### Architektur 4
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> ReLu --> Fully Connected (64) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0264
+   * Trainings-Zeit: 760.81 Sekunden
+ *  **Test Genauigkeit:** 97.26%
+
+### Architektur 5
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.006
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0374
+   * Trainings-Zeit: 732.03 Sekunden
+ *  **Test Genauigkeit:** 97.54%
+
+### Architektur 6
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Conv2D (9,9,2) --> Flatten (162) --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.1324
+   * Trainings-Zeit: 720.31 Sekunden
+ *  **Test Genauigkeit:** 94.79%
+
+### Architektur 7
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Conv2D (9,9,2) --> Flatten (162) --> Fully Connected (64) --> ReLu --> Fully Connected (32) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0522
+   * Trainings-Zeit: 758.34 Sekunden
+ *  **Test Genauigkeit:** 97.12%
+
+### Architektur 8
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Flatten (676) --> Fully Connected (512) --> ReLu --> Fully Connected (256) --> ReLu --> Fully Connected (64) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0068
+   * Trainings-Zeit: 1850.96 Sekunden
+ *  **Test Genauigkeit:** 98.15%
+
+### Architektur 9
+ * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> Sigmoid --> Fully Connected (64) --> Sigmoid --> Fully Connected (10 Klassen) --> Softmax
+ * **Training:** 
+   * Lern-Rate: 0.002
+   * Loss: Cross Entropy
+   * Loss (Epoche 10): 0.0549
+   * Trainings-Zeit: 1010.21 Sekunden
+ *  **Test Genauigkeit:** 97.07%

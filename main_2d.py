@@ -31,23 +31,25 @@ def train(data_train, labels_array_train):
     network = Network(
         input_layer=InputLayer2D(),
         layers=[
-            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[26, 26, 2]),
-                        kernel_size=Shape(axis=[3, 3]), num_filters=2),
-            Pooling2DLayer(in_shape=Shape(axis=[26, 26, 2]), out_shape=Shape(axis=[13, 13, 2]),
+            Conv2DLayer(in_shape=Shape(axis=[28, 28, 1]), out_shape=Shape(axis=[26, 26, 4]),
+                        kernel_size=Shape(axis=[3, 3]), num_filters=4),
+            Pooling2DLayer(in_shape=Shape(axis=[26, 26, 4]), out_shape=Shape(axis=[13, 13, 4]),
                            kernel_size=Shape(axis=[2, 2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[2, 2])),
-            Flatten(in_shape=Shape(axis=[13, 13, 2]), out_shape=Shape(axis=[338, ])),
-            FullyConnectedLayer(in_shape=Shape(axis=[338, ]), out_shape=Shape(axis=[200, ])),
+            Flatten(in_shape=Shape(axis=[13, 13, 4]), out_shape=Shape(axis=[676, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[676, ]), out_shape=Shape(axis=[512, ])),
             ActivationsReLULayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[200, ]), out_shape=Shape(axis=[80, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[512, ]), out_shape=Shape(axis=[256, ])),
             ActivationsReLULayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[80, ]), out_shape=Shape(axis=[10, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[256, ]), out_shape=Shape(axis=[64, ])),
+            ActivationsReLULayer(),
+            FullyConnectedLayer(in_shape=Shape(axis=[64, ]), out_shape=Shape(axis=[10, ])),
             SoftmaxOutputLayer()
         ],
         delta_params=[],
         caches=[],
     )
     #network.load_params(folder_path="networks_saved", name="Bestmodel2")
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.0003, batchSize=60_000, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.002, batchSize=60_000, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
