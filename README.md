@@ -28,9 +28,9 @@ python main.py
 python main_2d.py
 ```
 
-Dann kann man sich entscheiden ob man das Netzwerk neu trainieren möchte oder ob man ein bereits gespeichertes Netzwerk ausführen möchte.
+Dann können Sie sich entscheiden ob Sie das Netzwerk neu trainieren möchten oder ob Sie ein bereits gespeichertes Netzwerk ausführen möchten.
 
-
+Dazu beantworten Sie die Frage im Terminal "Do you want to train a network (y) or load params (n)?" dementsprechend mit y or n.
 
 
 Beim **Trainieren** des Models werden folgende Schritte automatisch durchgeführt:
@@ -50,7 +50,7 @@ Beim **Laden** des Modells werden:
   * Es wird das gespeicherte Modell unter 
 
 ```python
-network.load_params(folder_path="networks_saved", name="bestmodel")
+network.load_params(folder_path="networks_saved", name="Bestmodel") beim Convolution network.load_params(folder_path="networks_saved", name="Bestmodel2D")
 ```
 
 ausgeführt. 
