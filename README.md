@@ -121,7 +121,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
 ## Ergebnisse CNN
 
 ### Best Model:
-* **Architektur 8**
+* **Architektur 7**
 
    | **Epoch** | **Loss** | **Elapsed Time (s)** |
    |-----------|----------|----------------------|
@@ -137,7 +137,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    | 10        | 0.0068   | 190.13               |
 
 
-### Architektur 1
+### Architektur 1 (Small Learning Rate)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,2) --> Pooling_Max (13,13,2) --> Flatten (338) --> Fully Connected (200) --> ReLu --> Fully Connected (80) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.0002
@@ -146,7 +146,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 569.53 Sekunden
  *  **Test Genauigkeit:** 96.49%
 
-### Architektur 2
+### Architektur 2 (Least Amount of Filters)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,2) --> Pooling_Max (13,13,2) --> Flatten (338) --> Fully Connected (200) --> ReLu --> Fully Connected (80) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.002
@@ -155,7 +155,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 614.24 Sekunden
  *  **Test Genauigkeit:** 97.20%
 
-### Architektur 3
+### Architektur 3 (Less Filter, Higher Learning Rate, Less Nodes in Dense Layer)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,3) --> Pooling_Max (13,13,3) --> Conv2D (11,11,3) --> Flatten (363) --> Fully Connected (128) --> ReLu --> Fully Connected (32) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.003
@@ -164,7 +164,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 777.90 Sekunden
  *  **Test Genauigkeit:** 97.84%
 
-### Architektur 4
+### Architektur 4 (Standard Model)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> ReLu --> Fully Connected (64) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.002
@@ -173,7 +173,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 760.81 Sekunden
  *  **Test Genauigkeit:** 97.26%
 
-### Architektur 5
+### Architektur 5 (High Learning Rate)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.006
@@ -182,7 +182,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 732.03 Sekunden
  *  **Test Genauigkeit:** 97.54%
 
-### Architektur 6
+### Architektur 6 (Multiple Conv Layer)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Conv2D (9,9,2) --> Flatten (162) --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.002
@@ -191,16 +191,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 720.31 Sekunden
  *  **Test Genauigkeit:** 94.79%
 
-### Architektur 7
- * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Conv2D (9,9,2) --> Flatten (162) --> Fully Connected (64) --> ReLu --> Fully Connected (32) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
- * **Training:** 
-   * Lern-Rate: 0.002
-   * Loss: Cross Entropy
-   * Loss (Epoche 10): 0.0522
-   * Trainings-Zeit: 758.34 Sekunden
- *  **Test Genauigkeit:** 97.12%
-
-### Architektur 8
+### Architektur 7 (Large Dense Layers)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Flatten (676) --> Fully Connected (512) --> ReLu --> Fully Connected (256) --> ReLu --> Fully Connected (64) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.002
@@ -209,7 +200,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 1850.96 Sekunden
  *  **Test Genauigkeit:** 98.15%
 
-### Architektur 9
+### Architektur 8 (Sigmoid)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> Sigmoid --> Fully Connected (64) --> Sigmoid --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.002
