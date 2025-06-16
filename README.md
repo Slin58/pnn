@@ -28,9 +28,12 @@ python main.py
 python main_2d.py
 ```
 
+Dann kann man sich entscheiden ob man das Netzwerk neu trainieren möchte oder ob man ein bereits gespeichertes Netzwerk ausführen möchte.
 
 
-Folgende Schritte werden dabei automatisch durchgeführt:
+
+
+Beim **Trainieren** des Models werden folgende Schritte automatisch durchgeführt:
 
 * Laden des MNIST-Datensatzes
 
@@ -42,19 +45,16 @@ Folgende Schritte werden dabei automatisch durchgeführt:
 
 * Speichern der trainierten Modellparameter im Ordner networks_saved
 
+Beim **Laden** des Modells werden: 
 
-### 3. Modell speichern & laden
-Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten Sie stattdessen ein bereits gespeichertes Modell erneut laden, können Sie dazu in main.py / main_2d.py die folgende Zeile aktivieren:
+  * Es wird das gespeicherte Modell unter 
 
-Für das Fully Connected Netzwerk in main.py: 
 ```python
 network.load_params(folder_path="networks_saved", name="bestmodel")
 ```
 
-Für das Convolution Netzwerk in main_2d.py:
-```python
-network.load_params(folder_path="networks_saved", name="bestmodel2D")
-```
+ausgeführt. 
+
 
 ## Ergebnisse Neural Network Fully Connected
 
