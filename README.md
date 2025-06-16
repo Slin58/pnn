@@ -53,7 +53,7 @@ network.load_params(folder_path="networks_saved", name="bestmodel")
 ## Ergebnisse Neural Network Fully Connected
 
 ### Best Model:
-* **Archtitektur 1**
+* **Architektur 1**
 
    | **Epoch** | **Loss** | **Elapsed Time (s)** |
    |-----------|----------|----------------------|
@@ -224,3 +224,6 @@ network.load_params(folder_path="networks_saved", name="bestmodel")
    * Loss (Epoche 10): 0.0549
    * Trainings-Zeit: 1010.21 Sekunden
  *  **Test Genauigkeit:** 97.07%
+
+
+ ## Vergleich: Fully Connected vs Convolution
