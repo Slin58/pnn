@@ -50,9 +50,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
 network.load_params(folder_path="networks_saved", name="bestmodel")
 ```
 
-## Ergebnisse Neural Network
-
-## Fully Connected
+## Ergebnisse Neural Network Fully Connected
 
 ### Best Model:
 * **Archtitektur 1**
