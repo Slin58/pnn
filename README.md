@@ -155,7 +155,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 614.24 Sekunden
  *  **Test Genauigkeit:** 97.20%
 
-### Architektur 3 (Less Filter, Higher Learning Rate, Less Nodes in Dense Layer)
+### Architektur 3 (Standard Model)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,3) --> Pooling_Max (13,13,3) --> Conv2D (11,11,3) --> Flatten (363) --> Fully Connected (128) --> ReLu --> Fully Connected (32) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.003
@@ -164,7 +164,7 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
    * Trainings-Zeit: 777.90 Sekunden
  *  **Test Genauigkeit:** 97.84%
 
-### Architektur 4 (Standard Model)
+### Architektur 4 (Lower Learning Rate, More Filters, More Dense Nodes)
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> ReLu --> Fully Connected (64) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
    * Lern-Rate: 0.002
