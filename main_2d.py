@@ -64,6 +64,7 @@ if __name__ == '__main__':
         end_time = time.time()
         elapsed_time = end_time - start_time
         print(f"Elapsed time: {elapsed_time:.2f} seconds")
+        network.save_params(folder_path="networks_saved", name="Bestmodel2D")
     else:
         network = Network(
             input_layer=InputLayer2D(),
@@ -75,5 +76,3 @@ if __name__ == '__main__':
 
     test_model = TestModel()
     test_model.test_model(network=network, data_test=data_test, labels_array_test=labels_array_test)
-
-    network.save_params(folder_path="networks_saved", name="Bestmodel2D")
