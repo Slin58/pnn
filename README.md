@@ -9,7 +9,9 @@ Stellen Sie sicher, dass alle benötigten Abhängigkeiten installiert sind. Dies
 
 Installation:
 
-**pip install -r requirements.txt**
+```shell
+pip install -r requirements.txt
+```
 
 ### 2. Training und Testen starten
 Nach der Installation der Abhängigkeiten kann das Training und Testen des Netzwerks durch Ausführen des folgenden Skripts gestartet werden:
