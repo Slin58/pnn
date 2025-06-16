@@ -158,11 +158,11 @@ Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten S
 ### Architektur 3
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,3) --> Pooling_Max (13,13,3) --> Conv2D (11,11,3) --> Flatten (363) --> Fully Connected (128) --> ReLu --> Fully Connected (32) --> ReLu --> Fully Connected (10 Klassen) --> Softmax
  * **Training:** 
-   * Lern-Rate: 0.002
+   * Lern-Rate: 0.003
    * Loss: Cross Entropy
-   * Loss (Epoche 10): 0.0193
-   * Trainings-Zeit: 727.89 Sekunden
- *  **Test Genauigkeit:** 97.46%
+   * Loss (Epoche 10): 0.0223
+   * Trainings-Zeit: 777.90 Sekunden
+ *  **Test Genauigkeit:** 97.84%
 
 ### Architektur 4
  * **Layers:** Input (28,28,1) --> Conv2D (26,26,4) --> Pooling_Max (13,13,4) --> Conv2D (11,11,4) --> Flatten (484) --> Fully Connected (128) --> ReLu --> Fully Connected (64) --> ReLu --> Fully Connected (10 Klassen) --> Softmax

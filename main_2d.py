@@ -35,21 +35,21 @@ def train(data_train, labels_array_train):
                         kernel_size=Shape(axis=[3, 3]), num_filters=4),
             Pooling2DLayer(in_shape=Shape(axis=[26, 26, 4]), out_shape=Shape(axis=[13, 13, 4]),
                            kernel_size=Shape(axis=[2, 2]), pooling_type=PoolingType.MAX, stride=Shape(axis=[2, 2])),
-            Flatten(in_shape=Shape(axis=[13, 13, 4]), out_shape=Shape(axis=[676, ])),
-            FullyConnectedLayer(in_shape=Shape(axis=[676, ]), out_shape=Shape(axis=[512, ])),
+            Conv2DLayer(in_shape=Shape(axis=[13, 13, 4]), out_shape=Shape(axis=[11, 11, 3]),
+                        kernel_size=Shape(axis=[3, 3]), num_filters=3),
+            Flatten(in_shape=Shape(axis=[11, 11, 3]), out_shape=Shape(axis=[363, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[363, ]), out_shape=Shape(axis=[128, ])),
             ActivationsReLULayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[512, ]), out_shape=Shape(axis=[256, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[128, ]), out_shape=Shape(axis=[32, ])),
             ActivationsReLULayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[256, ]), out_shape=Shape(axis=[64, ])),
-            ActivationsReLULayer(),
-            FullyConnectedLayer(in_shape=Shape(axis=[64, ]), out_shape=Shape(axis=[10, ])),
+            FullyConnectedLayer(in_shape=Shape(axis=[32, ]), out_shape=Shape(axis=[10, ])),
             SoftmaxOutputLayer()
         ],
         delta_params=[],
         caches=[],
     )
     #network.load_params(folder_path="networks_saved", name="Bestmodel2")
-    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.002, batchSize=60_000, amountEpochs=10)
+    sgd = SGDTrainer(loss=CrossEntropy(), learningRate=0.003, batchSize=60_000, amountEpochs=10)
     sgd.optimize(network=network, data=data_train, labels=labels_array_train, singleBatches=True)
     return network
 
