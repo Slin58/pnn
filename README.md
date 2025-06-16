@@ -233,3 +233,6 @@ ausgeführt.
 
 
  ## Vergleich: Fully Connected vs Convolution
+
+ * Die Trainingszeit des Convolutions ist länger als des FC
+ * Die Accuracy des Convolution ist im Durchschnitt höher als des FC
