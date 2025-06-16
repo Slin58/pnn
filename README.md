@@ -46,6 +46,12 @@ Folgende Schritte werden dabei automatisch durchgeführt:
 ### 3. Modell speichern & laden
 Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten Sie stattdessen ein bereits gespeichertes Modell erneut laden, können Sie dazu in main.py / main_2d.py die folgende Zeile aktivieren:
 
+Für das Fully Connected Netzwerk in main.py: 
+```python
+network.load_params(folder_path="networks_saved", name="bestmodel")
+```
+
+Für das Concolution Netzwerk in main_2d.py:
 ```python
 network.load_params(folder_path="networks_saved", name="bestmodel")
 ```
