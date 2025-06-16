@@ -51,7 +51,7 @@ Für das Fully Connected Netzwerk in main.py:
 network.load_params(folder_path="networks_saved", name="bestmodel")
 ```
 
-Für das Concolution Netzwerk in main_2d.py:
+Für das Convolution Netzwerk in main_2d.py:
 ```python
 network.load_params(folder_path="networks_saved", name="bestmodel2D")
 ```
