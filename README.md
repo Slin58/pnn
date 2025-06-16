@@ -16,7 +16,19 @@ pip install -r requirements.txt
 ### 2. Training und Testen starten
 Nach der Installation der Abhängigkeiten kann das Training und Testen des Netzwerks durch Ausführen des folgenden Skripts gestartet werden:
 
-**python main.py**
+* Für das Fully Connected Netwerk der Aufgabe 1:
+
+```shell
+python main.py
+```
+
+* Für das Convolution Netzwerk der Aufgabe 2:
+
+```shell
+python main_2d.py
+```
+
+
 
 Folgende Schritte werden dabei automatisch durchgeführt:
 
