@@ -16,7 +16,19 @@ pip install -r requirements.txt
 ### 2. Training und Testen starten
 Nach der Installation der Abhängigkeiten kann das Training und Testen des Netzwerks durch Ausführen des folgenden Skripts gestartet werden:
 
-**python main.py**
+* Für das Fully Connected Netwerk der Aufgabe 1:
+
+```shell
+python main.py
+```
+
+* Für das Convolution Netzwerk der Aufgabe 2:
+
+```shell
+python main_2d.py
+```
+
+
 
 Folgende Schritte werden dabei automatisch durchgeführt:
 
@@ -34,7 +46,9 @@ Folgende Schritte werden dabei automatisch durchgeführt:
 ### 3. Modell speichern & laden
 Das trainierte Modell wird nach dem Training automatisch gespeichert. Möchten Sie stattdessen ein bereits gespeichertes Modell erneut laden, können Sie dazu in main.py die folgende Zeile aktivieren:
 
-**network.load_params(folder_path="networks_saved", name="bestmodel")**
+```python
+network.load_params(folder_path="networks_saved", name="bestmodel")
+```
 
 ## Ergebnisse Neural Network
 
