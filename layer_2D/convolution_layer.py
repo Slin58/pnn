@@ -65,24 +65,6 @@ class Conv2DLayer(LayerInterface):
         3. Auf jeden output den jeweiligen Bias
         """
 
-    def backward_false(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
-        weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))  # [kH, kW, out_ch, in_ch]
-        weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))  # 180° flip
-
-        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            for out_x in range(out_tensor.shape.axis[0]):
-                for out_y in range(out_tensor.shape.axis[1]):
-                    for f in range(self.num_filters):  # output channel
-                        delta = out_tensor.deltas[out_x, out_y, f]  # scalar
-                        kernel = weights_rotated[:, :, f, :] * delta  # shape: (kH, kW, in_ch)
-
-                        in_x_end = out_x + self.kernel_size.axis[0]
-                        in_y_end = out_y + self.kernel_size.axis[1]
-
-                        if 0 <= out_x < in_tensor.shape.axis[0] and 0 < in_x_end <= in_tensor.shape.axis[0] and \
-                                0 <= out_y < in_tensor.shape.axis[1] and 0 < in_y_end <= in_tensor.shape.axis[1]:
-                            in_tensor.deltas[out_x:in_x_end, out_y:in_y_end, :] += kernel
-
     def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         # swap input/output channels for backward
         weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))
@@ -102,7 +84,7 @@ class Conv2DLayer(LayerInterface):
                                   pad_width=((pad_h, pad_h), (pad_w, pad_w), (0, 0)),
                                   mode='constant')
 
-            # 2. Create sliding-window view of padded deltas.
+            # 2. Create sliding-window view of padded deltas instead of loops through the filters with entire data
             s = d_out_padded.strides
             view_shape = (in_H, in_W, kH, kW, out_ch)
             view_strides = (s[0], s[1], s[0], s[1], s[2])
@@ -140,33 +122,17 @@ class Conv2DLayer(LayerInterface):
             in_H, in_W, _ = in_tensor.shape.axis
             out_H, out_W, _ = out_tensor.shape.axis
 
-            # Sliding-Window-Ansicht auf das Eingabebild
+            # Sliding-Window auf das Eingabebild
             s = in_tensor.elements.strides
             shape = (out_H, out_W, kH, kW, in_ch)
             strides = (s[0] * stride_h, s[1] * stride_w, s[0], s[1], s[2])
             x_windows = np.lib.stride_tricks.as_strided(in_tensor.elements, shape=shape, strides=strides)
 
-            # out_tensor.deltas hat Form (out_H, out_W, out_ch)
-            # Berechne gewichtete Gradienten mit einsum
-            # 'xyhwc, xyo -> hwco' summiert über x und y, erhält Gradienten für jeden Filter
+            # einsum: berechnet aus x_windows: 'xyhwc' und out_tensor.deltas: 'xyo' -> self.weights.deltas: 'hwco'
             self.weights.deltas = np.einsum('xyhwc,xyo->hwco', x_windows, out_tensor.deltas)
 
             # Bias-Gradient: Summe über alle Positionen im Output für jeden Filter
             self.bias.deltas += np.sum(out_tensor.deltas, axis=(0, 1))
-
-
-    def calculate_delta_weights_2(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
-        for in_tensor, out_tensor in zip(in_tensors, out_tensors):
-            for out_x in range(out_tensor.shape.axis[0]):
-                for out_y in range(out_tensor.shape.axis[1]):
-                    for f in range(self.num_filters):  # output channel
-                        self.bias.deltas[f] += out_tensor.deltas[out_x, out_y, f]
-
-                        in_x = out_x + self.kernel_size.axis[0]
-                        in_y = out_y + self.kernel_size.axis[1]
-
-                        patch = in_tensor.elements[out_x:in_x, out_y:in_y, :]  # shape: (kH, kW, in_ch)
-                        self.weights.deltas[:, :, :, f] += patch * out_tensor.deltas[out_x, out_y, f]  # broadcasted
 
     def calculate_delta_weights_old(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
