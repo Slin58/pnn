@@ -118,6 +118,9 @@ class Conv2DLayer(LayerInterface):
         kH, kW, in_ch, out_ch = self.weights.shape.axis
         stride_h, stride_w = self.stride.axis
 
+        self.weights.deltas.fill(0)
+        self.bias.deltas.fill(0)
+
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             in_H, in_W, _ = in_tensor.shape.axis
             out_H, out_W, _ = out_tensor.shape.axis
@@ -129,7 +132,7 @@ class Conv2DLayer(LayerInterface):
             x_windows = np.lib.stride_tricks.as_strided(in_tensor.elements, shape=shape, strides=strides)
 
             # einsum: berechnet aus x_windows: 'xyhwc' und out_tensor.deltas: 'xyo' -> self.weights.deltas: 'hwco'
-            self.weights.deltas = np.einsum('xyhwc,xyo->hwco', x_windows, out_tensor.deltas)
+            self.weights.deltas += np.einsum('xyhwc,xyo->hwco', x_windows, out_tensor.deltas)
 
             # Bias-Gradient: Summe über alle Positionen im Output für jeden Filter
             self.bias.deltas += np.sum(out_tensor.deltas, axis=(0, 1))
