@@ -53,7 +53,7 @@ network.load_params(folder_path="networks_saved", name="bestmodel")
 
 Für das Concolution Netzwerk in main_2d.py:
 ```python
-network.load_params(folder_path="networks_saved", name="bestmodel")
+network.load_params(folder_path="networks_saved", name="bestmodel2D")
 ```
 
 ## Ergebnisse Neural Network Fully Connected
