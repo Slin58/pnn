@@ -84,37 +84,25 @@ class Conv2DLayer(LayerInterface):
                             in_tensor.deltas[out_x:in_x_end, out_y:in_y_end, :] += kernel
 
     def backward(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
-        """
-        Calculates the gradient with respect to the input tensor (d_in) using
-        a vectorized convolution operation.
-        """
-        # This weight preparation can be cached if weights are constant between calls.
-        # Transpose weights to swap input/output channels for the backward pass.
-        # Shape: [kH, kW, in_ch, out_ch] -> [kH, kW, out_ch, in_ch]
+        # swap input/output channels for backward
         weights_transposed = self.weights.elements.transpose((0, 1, 3, 2))
-        # Rotate weights by 180° for convolution.
+        # Rotate weights by 180
         weights_rotated = np.rot90(weights_transposed, 2, axes=(0, 1))
 
         kH, kW = self.kernel_size.axis[0], self.kernel_size.axis[1]
 
-        # Process each sample in the batch.
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             d_out = out_tensor.deltas
             in_H, in_W, _ = in_tensor.shape.axis
             _, _, out_ch = out_tensor.shape.axis
 
-            # 1. Pad the output deltas.
-            # This mimics a 'full' convolution, ensuring the output gradient (d_in)
-            # has the correct shape corresponding to the original input tensor.
             pad_h = kH - 1
             pad_w = kW - 1
             d_out_padded = np.pad(d_out,
                                   pad_width=((pad_h, pad_h), (pad_w, pad_w), (0, 0)),
                                   mode='constant')
 
-            # 2. Create a sliding-window view of the padded deltas.
-            # This avoids making an explicit copy of the data for each window,
-            # saving memory and time.
+            # 2. Create sliding-window view of padded deltas.
             s = d_out_padded.strides
             view_shape = (in_H, in_W, kH, kW, out_ch)
             view_strides = (s[0], s[1], s[0], s[1], s[2])
@@ -123,14 +111,8 @@ class Conv2DLayer(LayerInterface):
                                                          strides=view_strides,
                                                          writeable=False)
 
-            # 3. Perform the convolution using Einstein summation (einsum).
-            # This single, highly optimized operation replaces all the inner loops.
-            # It computes the dot product between the sliding windows and the rotated
-            # kernel, summing over the kernel dimensions (i, j) and output channels (f).
-            # Signature: 'xyijf,ijfk->xyk'
+            # 3. Perform convolution using Einstein summation
             in_deltas = np.einsum('xyijf,ijfk->xyk', d_out_view, weights_rotated)
-
-            # 4. Accumulate the gradients.
             in_tensor.deltas += in_deltas
 
     def backward_old(self, out_tensors: list[Tensor], in_tensors: list[Tensor]):
@@ -154,10 +136,6 @@ class Conv2DLayer(LayerInterface):
         kH, kW, in_ch, out_ch = self.weights.shape.axis
         stride_h, stride_w = self.stride.axis
 
-        # Initialisiere deltas auf 0
-        self.weights.deltas.fill(0)
-        self.bias.deltas.fill(0)
-
         for in_tensor, out_tensor in zip(in_tensors, out_tensors):
             in_H, in_W, _ = in_tensor.shape.axis
             out_H, out_W, _ = out_tensor.shape.axis
@@ -171,7 +149,7 @@ class Conv2DLayer(LayerInterface):
             # out_tensor.deltas hat Form (out_H, out_W, out_ch)
             # Berechne gewichtete Gradienten mit einsum
             # 'xyhwc, xyo -> hwco' summiert über x und y, erhält Gradienten für jeden Filter
-            self.weights.deltas += np.einsum('xyhwc,xyo->hwco', x_windows, out_tensor.deltas)
+            self.weights.deltas = np.einsum('xyhwc,xyo->hwco', x_windows, out_tensor.deltas)
 
             # Bias-Gradient: Summe über alle Positionen im Output für jeden Filter
             self.bias.deltas += np.sum(out_tensor.deltas, axis=(0, 1))
